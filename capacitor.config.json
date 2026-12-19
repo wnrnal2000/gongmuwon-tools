@@ -1,0 +1,8 @@
+{
+  "appId": "com.tipdam.gongmuwontools",
+  "appName": "공무원 실무 도구함",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  }
+}
