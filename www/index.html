@@ -784,9 +784,12 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .rc-imported-amt{font-size:19px; font-weight:800; color:var(--blue-700); letter-spacing:-0.02em; font-variant-numeric:tabular-nums; margin-top:2px;}
 .rc-add-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
 .rc-add-grid > *{min-width:0;}
-.rc-photo-row{display:flex; align-items:center; gap:10px; margin-bottom:2px;}
-.rc-photo-btn{position:relative; flex:none; width:auto; min-height:44px; padding:6px 14px; font-size:13px; border-radius:13px; margin:0;}
-.rc-photo-count{font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap;}
+.rc-photo-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:2px;}
+.rc-photo-btn{position:relative; flex:1 1 100px; min-width:0; width:auto; min-height:44px; padding:6px 8px; font-size:12.5px; border-radius:13px; margin:0; white-space:nowrap;}
+.rc-photo-count{flex:none; font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap;}
+/* 사진 앨범 선택 + 카메라 촬영 버튼 공용 행 */
+.photo-cam-row{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.photo-cam-row .btn{width:auto; min-width:0; padding:6px 8px; white-space:nowrap;}
 .rc-thumbs{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px;}
 .rc-pending-item{position:relative; min-width:0;}
 .rc-thumb{display:block; width:100%; aspect-ratio:1 / 1; object-fit:cover; border-radius:12px; background:#E9ECEF; border:1px solid var(--line);}
@@ -1977,9 +1980,12 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
         </div>
         <div class="rc-photo-row">
           <label class="btn btn-secondary rc-photo-btn" for="rcPhotoInput">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.2-1.8h5.6L16 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
-            사진 첨부
+            🖼️ 사진 선택
             <input id="rcPhotoInput" class="sr-only" type="file" accept="image/*" multiple>
+          </label>
+          <label class="btn btn-secondary rc-photo-btn rc-camera-btn" for="rcCameraInput">
+            📷 카메라 촬영
+            <input id="rcCameraInput" class="sr-only" type="file" accept="image/*" capture="environment">
           </label>
           <span class="rc-photo-count" id="rcPhotoCount">0장 첨부</span>
         </div>
@@ -2064,11 +2070,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 
         <div class="card">
           <h2 class="card-title"><span class="card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.2-1.8h5.6L16 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z"/><circle cx="12" cy="12.5" r="3.4"/></svg></span>사진 불러오기 <span class="mask-count mp-box-count" id="maskBoxCount">0개 영역 가림</span></h2>
-          <label class="btn btn-secondary mp-photo-btn" for="maskPhotoInput">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16.5V5.5M7.5 10L12 5.5 16.5 10"/><path d="M5 19h14"/></svg>
-            사진 선택
-            <input id="maskPhotoInput" class="sr-only" type="file" accept="image/*">
-          </label>
+          <div class="photo-cam-row mp-photo-row">
+            <label class="btn btn-secondary mp-photo-btn" for="maskPhotoInput">
+              🖼️ 사진 선택
+              <input id="maskPhotoInput" class="sr-only" type="file" accept="image/*">
+            </label>
+            <label class="btn btn-secondary mp-photo-btn mp-camera-btn" for="maskCameraInput">
+              📷 카메라 촬영
+              <input id="maskCameraInput" class="sr-only" type="file" accept="image/*" capture="environment">
+            </label>
+          </div>
           <div class="mp-stage" id="maskPhotoStage">
             <p class="mp-empty" id="maskPhotoEmpty">사진을 불러오면 여기에 표시됩니다.</p>
             <div class="mp-canvas-wrap" id="maskCanvasWrap" hidden>
@@ -2125,11 +2136,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 
       <div class="card">
         <h2 class="card-title"><span class="card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.2-1.8h5.6L16 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z"/><circle cx="12" cy="12.5" r="3.4"/></svg></span>사진 첨부 <span class="ps-count" id="psCount">0 / 4장</span></h2>
-        <label class="btn btn-secondary ps-photo-btn" for="psPhotoInput">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          사진 선택 (최대 4장)
-          <input id="psPhotoInput" class="sr-only" type="file" accept="image/*" multiple>
-        </label>
+        <div class="photo-cam-row ps-photo-row">
+          <label class="btn btn-secondary ps-photo-btn" for="psPhotoInput">
+            🖼️ 사진 선택 (최대 4장)
+            <input id="psPhotoInput" class="sr-only" type="file" accept="image/*" multiple>
+          </label>
+          <label class="btn btn-secondary ps-photo-btn ps-camera-btn" for="psCameraInput">
+            📷 카메라 촬영
+            <input id="psCameraInput" class="sr-only" type="file" accept="image/*" capture="environment">
+          </label>
+        </div>
         <div class="seg ps-fit-seg" id="psFitSeg" role="tablist" aria-label="사진 배치 방식">
           <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-psfit="contain">맞춤(안 잘림)<small>원본 비율 유지</small></button>
           <button type="button" class="seg-btn" role="tab" aria-selected="false" data-psfit="cover">채우기(자름)<small>칸에 꽉 채움</small></button>
@@ -4814,7 +4830,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   $('#photoBackBtn').addEventListener('click', function () { showView('home'); });
 
   /* ---- 이미지 첨부 공용 (축소 저장) ---- */
-  function fileToScaledDataUrl(file, maxSide, cb) {
+  function fileToScaledDataUrl(file, maxSide, cb, opts) {
+    opts = opts || {};
     var reader = new FileReader();
     reader.onload = function () {
       var img = new Image();
@@ -4829,8 +4846,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           cv.width = cw; cv.height = ch;
           var cx = cv.getContext('2d');
           cx.fillStyle = '#FFFFFF'; cx.fillRect(0, 0, cw, ch);
+          if (opts.filter) { try { cx.filter = opts.filter; } catch (e) {} }
           cx.drawImage(img, 0, 0, cw, ch);
-          cb(cv.toDataURL('image/jpeg', 0.82));
+          if (opts.filter) { try { cx.filter = 'none'; } catch (e) {} }
+          cb(cv.toDataURL('image/jpeg', opts.quality || 0.82));
         } catch (e) { cb(null); }
       };
       img.onerror = function () { cb(null); };
@@ -5142,9 +5161,30 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     }
     return null;
   }
+  function rcIsAddressLine(line) {
+    var t = String(line || '').replace(/\s+/g, ' ').trim();
+    if (!t) { return false; }
+    if (/[\(\[]\s*\d{5}\s*[\)\]]/.test(t)) { return true; }
+    if (/(?:^|\s)(?:우편번호|우)\s*[:：]?\s*\d{5}(?=\s|$)/.test(t)) { return true; }
+    if (/번지/.test(t)) { return true; }
+    if (/(?:특별시|광역시|특별자치시|특별자치도)/.test(t)) { return true; }
+    var regionRe = /(?:^|\s)[가-힣]{1,6}(?:시|도|구|군|동|읍|면)(?=\s|$|[,.·])/g;
+    var regionCount = (t.match(regionRe) || []).length;
+    var hasRoad = /[가-힣0-9]{1,10}(?:대로|로|길|번길)\s*\d/.test(t);
+    if (regionCount >= 1 && hasRoad) { return true; }
+    if (regionCount >= 1 && /(?:대로|로|길|번길)/.test(t) && /\d/.test(t)) { return true; }
+    if (regionCount >= 2 && /\d/.test(t)) { return true; }
+    return false;
+  }
   function rcExtractAmounts(line) {
     var s = String(line || '').replace(/(\d),\s+(?=\d{3}\b)/g, '$1,');
-    s = s.replace(/20\d{2}\s*[-.\/]\s*\d{1,2}\s*[-.\/]\s*\d{1,2}/g, ' ')
+    s = s.replace(/[\(\[]\s*\d{5}\s*[\)\]]/g, ' ')
+         .replace(/(^|\s)(?:우편번호|우)\s*[:：]?\s*\d{5}(?=\s|$)/g, '$1 ')
+         .replace(/20\d{2}\s*[-.\/]\s*\d{1,2}\s*[-.\/]\s*\d{1,2}/g, ' ')
+         .replace(/(?:TEL|Tel|tel|FAX|Fax|fax|전화(?:번호)?|휴대(?:전화)?|H\.?\s?P)\s*[:：.]?\s*(?:\+?82[-\s]*)?\(?0?\d{2,3}\)?[-.\s]*\d{3,4}[-.\s]*\d{4}/g, ' ')
+         .replace(/(?:^|[^\d])(?:\+?82[-\s]*)?\(?0\d{1,2}\)?[-.\s]*\d{3,4}[-.\s]*\d{4}(?!\d)/g, ' ')
+         .replace(/\d{3}\s*-\s*\d{2}\s*-\s*\d{5}/g, ' ')
+         .replace(/(?:[0-9*]{4}[\s-]+){2,}[0-9*]{4}/g, ' ')
          .replace(/[0-9*]+(?:\s*-\s*[0-9*]+){2,}/g, ' ')
          .replace(/\d{1,2}\s*:\s*\d{2}(?::\d{2})?/g, ' ')
          .replace(/(\d{2,6})\s*-\s*(\d{2,6})\s*-\s*(\d{2,7})/g, ' ')
@@ -5170,7 +5210,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     else if (/금액/.test(compact)) { s = 8; }
     else if (/원/.test(compact)) { s = 4; }
     if (/(부가세|공급가액|과세|면세|할인|거스름|현금|받은금액|투입금액|선결제|예치)/.test(compact) && !/(총액|합계|승인|결제금액|청구|받을금액)/.test(compact)) { s -= 4; }
-    if (/(승인번호|사업자|가맹점번호|카드번호|거래번호|전표번호|영수증번호|일련번호|TEL|전화번호)/.test(compact) && !/(금액|합계)/.test(compact)) { s -= 6; }
+    if (/(승인번호|사업자|가맹점번호|카드번호|거래번호|전표번호|영수증번호|일련번호|TEL|전화번호|우편번호|FAX)/.test(compact) && !/(금액|합계)/.test(compact)) { s -= 6; }
     return s;
   }
   function rcFindAmount(lines) {
@@ -5181,7 +5221,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       var compact = line.replace(/\s+/g, '');
       var vals = rcExtractAmounts(line);
       var score = rcAmountScore(compact);
-      if (!vals.length && score >= 8 && i + 1 < lines.length) {
+      if (rcIsAddressLine(line)) {
+        // 주소 줄의 우편번호·도로명·번지 숫자는 금액 후보에서 제외 (명시적 금액 키워드가 있는 경우만 강한 감점 후 사용)
+        if (score < 8) { continue; }
+        vals = [];
+        score -= 8;
+      }
+      if (!vals.length && score >= 8 && i + 1 < lines.length && !rcIsAddressLine(lines[i + 1])) {
         var nv = rcExtractAmounts(lines[i + 1]);
         if (nv.length) { vals = nv; score += 1; }
       }
@@ -5246,8 +5292,22 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (/식당|김밥|분식|국밥|백반|한식|중식|일식|양식|치킨|피자|버거|햄버거|커피|카페|베이커리|빵집|제과|디저트|음식|식대|뷔페|고기|갈비|삼겹|곰탕|탕|만두|초밥|스시|롯데리아|맥도날드|스타벅스|이디야|메가커피|빽다방|투썸|파리바게뜨|던킨|푸드|다이닝|레스토랑|주점|호프|포차|떡볶이|돈까스|카레|덮밥|국수/.test(t)) { return 'meal'; }
     return '';
   }
+  function rcNormalizeOcrText(raw) {
+    var s = String(raw || '');
+    // 자주 깨지는 금액 키워드 OCR 오타 보정
+    s = s.replace(/합\s*게/g, '합계')
+         .replace(/함\s*계/g, '합계')
+         .replace(/금\s*엑/g, '금액')
+         .replace(/총\s*엑/g, '총액');
+    // 숫자 문맥 안의 O/o → 0, l/I/| → 1 보정 (영문 단어는 건드리지 않음)
+    s = s.replace(/[0-9OoIl|]+(?:[.,\-][0-9OoIl|]+)*/g, function (tok) {
+      if (!/\d/.test(tok) || !/^[0-9OoIl|.,\-]+$/.test(tok)) { return tok; }
+      return tok.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1');
+    });
+    return s;
+  }
   function rcParseReceiptText(raw) {
-    var text = String(raw || '').replace(/\r\n?/g, '\n');
+    var text = rcNormalizeOcrText(raw).replace(/\r\n?/g, '\n');
     var lines = text.split('\n').map(function (l) { return l.replace(/[ \t]+/g, ' ').trim(); }).filter(function (l) { return l.length > 0; });
     var amt = rcFindAmount(lines);
     var merchant = rcFindMerchant(lines);
@@ -5519,8 +5579,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     rcPending.splice(Number(btn.dataset.rcpendel), 1);
     renderRcPending();
   });
-  $('#rcPhotoInput').addEventListener('change', function () {
-    var input = this;
+  function rcHandlePhotoFiles(input) {
     var files = Array.prototype.slice.call(input.files || []);
     if (!files.length) { return; }
     var room = Math.max(0, 8 - rcPending.length);
@@ -5540,13 +5599,15 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       if (!hasOcr || !res.length) { accept(); return; }
       var remain = res.length;
       res.forEach(function (p, i) {
-        fileToScaledDataUrl(files[Math.min(i, files.length - 1)], 1280, function (hiUrl) {
+        fileToScaledDataUrl(files[Math.min(i, files.length - 1)], 1800, function (hiUrl) {
           if (hiUrl) { p.ocrDataUrl = hiUrl; }
           if (--remain === 0) { accept(); }
-        });
+        }, { quality: 0.92, filter: 'contrast(1.25) brightness(1.04) grayscale(0.6)' });
       });
     });
-  });
+  }
+  $('#rcPhotoInput').addEventListener('change', function () { rcHandlePhotoFiles(this); });
+  $('#rcCameraInput').addEventListener('change', function () { rcHandlePhotoFiles(this); });
   $('#rcOcrBtn').addEventListener('click', function () { rcOcrRun({ overwrite: true }); });
   $('#rcCat').addEventListener('change', function () { rcCatTouched = true; });
   $('#rcImportBtn').addEventListener('click', rcImportLatest);
@@ -5780,13 +5841,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     reader.onerror = function () { showToast('사진을 불러오지 못했습니다'); };
     reader.readAsDataURL(file);
   }
-  $('#maskPhotoInput').addEventListener('change', function () {
-    var input = this;
+  function maskHandlePhotoFile(input) {
     var file = input.files && input.files[0];
     if (!file) { return; }
     pmLoadFile(file);
     input.value = '';
-  });
+  }
+  $('#maskPhotoInput').addEventListener('change', function () { maskHandlePhotoFile(this); });
+  $('#maskCameraInput').addEventListener('change', function () { maskHandlePhotoFile(this); });
   function pmEventPoint(e) {
     var base = $('#maskPhotoCanvas');
     var rect = base.getBoundingClientRect();
@@ -6036,8 +6098,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     grid.innerHTML = html;
     $('#psCount').textContent = psPhotos.length + ' / ' + PS_MAX + '장';
   }
-  $('#psPhotoInput').addEventListener('change', function () {
-    var input = this;
+  function psHandlePhotoFiles(input) {
     var files = Array.prototype.slice.call(input.files || []);
     if (!files.length) { return; }
     var room = PS_MAX - psPhotos.length;
@@ -6053,7 +6114,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       renderPhotoGrid();
       psRequestAllThumbs();
     });
-  });
+  }
+  $('#psPhotoInput').addEventListener('change', function () { psHandlePhotoFiles(this); });
+  $('#psCameraInput').addEventListener('change', function () { psHandlePhotoFiles(this); });
   $('#psGrid').addEventListener('click', function (e) {
     var del = e.target.closest ? e.target.closest('[data-psdel]') : null;
     if (del) {
