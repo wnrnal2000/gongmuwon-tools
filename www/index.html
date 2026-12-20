@@ -682,6 +682,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .home-brand-text{min-width:0;}
 .home-title{font-size:18px; font-weight:800; letter-spacing:-0.035em; color:var(--ink); line-height:1.25; white-space:nowrap;}
 .home-sub{font-size:11.5px; font-weight:600; color:var(--muted); line-height:1.35; margin-top:2px; white-space:nowrap;}
+.home-audience{margin:8px 2px 0; font-size:11.5px; font-weight:600; color:#4E5968; line-height:1.45; overflow-wrap:anywhere;}
+.home-audience b{color:var(--blue-700); font-weight:800;}
 .home-chips{flex:none; display:flex; align-items:center; gap:5px;}
 .home-chip{
   flex:none; border:none; cursor:pointer; font-family:inherit; font-size:10.5px; font-weight:800; letter-spacing:-0.01em;
@@ -816,6 +818,19 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .rc-total-sub .rc-total-label{font-size:12px; color:var(--muted);}
 .rc-total-sub .rc-total-amt{font-size:15px; color:var(--blue-700);}
 .rc-pdf-btn{min-height:52px; font-size:15.5px; margin-top:16px;}
+/* 영수증 온디바이스 OCR (안드로이드 APK 전용 · 브라우저에서는 숨김) */
+.rc-ocr-box{margin-top:10px; padding:11px 12px; border-radius:14px; background:var(--blue-soft); border:1px solid #D3E4FB;}
+.rc-ocr-row{display:flex; align-items:center; gap:8px;}
+.rc-ocr-btn{flex:1; min-width:0; width:auto; min-height:44px; padding:6px 10px; font-size:13.5px; border-radius:12px; background:#fff; color:var(--blue-700); box-shadow:var(--shadow-sm);}
+.rc-ocr-btn:disabled{opacity:.62;}
+.rc-ocr-auto{display:flex; align-items:center; gap:5px; flex:none; font-size:11.5px; font-weight:700; color:#1F3F73; cursor:pointer; white-space:nowrap;}
+.rc-ocr-auto input{flex:none; width:16px; height:16px; margin:0; accent-color:var(--blue);}
+.rc-ocr-hint{font-size:11px; color:#4B6A99; line-height:1.5; margin-top:7px;}
+.rc-ocr-result{margin-top:8px; background:#fff; border-radius:12px; padding:9px 10px;}
+.rc-ocr-summary{font-size:12px; font-weight:700; color:var(--ink-2); line-height:1.5; overflow-wrap:anywhere;}
+.rc-ocr-raw{margin-top:5px;}
+.rc-ocr-raw summary{font-size:11px; font-weight:700; color:var(--blue-600); cursor:pointer;}
+.rc-ocr-raw pre{margin:6px 0 0; max-height:140px; overflow:auto; font-size:11px; line-height:1.45; white-space:pre-wrap; word-break:break-all; color:var(--ink-2); background:var(--field); border-radius:8px; padding:8px; font-family:inherit;}
 
 /* 개인정보 가림 */
 .mask-textarea{min-height:132px; font-size:13.5px; font-weight:600;}
@@ -828,6 +843,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .mask-btn-row{margin-top:12px; margin-bottom:0;}
 .mask-btn-row .btn{min-height:48px; font-size:14.5px;}
 .mask-clear-btn{min-height:44px; font-size:13.5px; margin-top:8px;}
+.mask-sample-btn{min-height:44px; font-size:13.5px; margin-top:12px;}
 /* 개인정보 가림 — 사진 가림 */
 .mp-box-count{flex:none;}
 .mp-photo-btn{position:relative; min-height:46px; font-size:13.5px; margin:0;}
@@ -845,15 +861,39 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 /* 현장 사진대지 */
 .ps-count{margin-left:auto; font-size:11px; font-weight:700; color:var(--muted); background:var(--field); border-radius:999px; padding:3px 8px; white-space:nowrap;}
 .ps-photo-btn{position:relative; min-height:46px; font-size:13.5px; margin:0;}
+.ps-fit-seg{margin-top:10px;}
+.ps-fit-seg .seg-btn{min-height:42px; font-size:12.5px; padding:5px 3px;}
+.ps-fit-seg .seg-btn small{font-size:10px;}
+.ps-auto-row{display:flex; align-items:center; gap:9px; margin-top:10px; padding:9px 11px; border-radius:12px; background:var(--field); font-size:12.5px; font-weight:700; color:var(--ink-2); cursor:pointer;}
+.ps-auto-row input{flex:none; width:18px; height:18px; margin:0; accent-color:var(--blue);}
+.ps-auto-row small{display:block; font-size:11px; font-weight:600; color:var(--muted); margin-top:1px;}
+.ps-auto-row span{min-width:0;}
 .ps-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
-.ps-cell{position:relative; aspect-ratio:4 / 3; border-radius:14px; background:var(--field); border:1.5px dashed #C5CBD3; display:grid; place-items:center; overflow:hidden; min-width:0;}
-.ps-cell.filled{border-style:solid; border-color:var(--line); background:#E9ECEF;}
-.ps-img{display:block; width:100%; height:100%; object-fit:cover;}
+.ps-cell{position:relative; aspect-ratio:522 / 569; border-radius:14px; background:var(--field); border:1.5px dashed #C5CBD3; display:grid; place-items:center; overflow:hidden; min-width:0;}
+.ps-cell.filled{border-style:solid; border-color:var(--line); background:#F8FAFC; cursor:pointer;}
+.ps-cell.filled:active{transform:scale(0.985);}
+.ps-img{display:block; width:100%; height:100%; object-fit:contain; pointer-events:none;}
 .ps-cell-empty{font-size:11.5px; font-weight:600; color:#9AA3AE;}
-.ps-num{position:absolute; left:7px; top:7px; min-width:22px; height:22px; border-radius:999px; background:rgba(25,31,40,.72); color:#fff; font-size:11px; font-weight:800; display:grid; place-items:center; padding:0 6px;}
+.ps-num{position:absolute; left:7px; top:7px; min-width:22px; height:22px; border-radius:999px; background:rgba(25,31,40,.72); color:#fff; font-size:11px; font-weight:800; display:grid; place-items:center; padding:0 6px; pointer-events:none;}
+.ps-edit-tag{position:absolute; right:7px; bottom:7px; height:22px; padding:0 8px; border-radius:999px; background:rgba(255,255,255,.9); color:var(--blue-700); font-size:10.5px; font-weight:800; display:grid; place-items:center; pointer-events:none; box-shadow:0 1px 4px rgba(15,23,42,.14);}
 .ps-del{position:absolute; right:7px; top:7px; width:26px; height:26px; border-radius:50%; border:none; background:rgba(25,31,40,.72); color:#fff; font-size:15px; font-weight:700; line-height:1; cursor:pointer; display:grid; place-items:center; padding:0;}
 .ps-del:active{background:var(--red);}
 .ps-pdf-btn{min-height:52px; font-size:15.5px; margin-top:14px;}
+/* 현장 사진대지 — 사진 편집 시트 */
+.ps-edit-backdrop{position:fixed; inset:0; z-index:210; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); display:none; align-items:flex-end; justify-content:center; padding:12px;}
+.ps-edit-backdrop.open{display:flex;}
+.ps-edit-sheet{width:100%; max-width:440px; max-height:92vh; background:var(--card); border-radius:24px; box-shadow:0 20px 50px rgba(15,23,42,0.28); display:flex; flex-direction:column; overflow:hidden; animation:pdfSlideUp .22s ease;}
+.ps-edit-body{padding:14px 18px 18px; overflow-y:auto; -webkit-overflow-scrolling:touch;}
+.ps-edit-stage{display:flex; justify-content:center; align-items:center; padding:8px; border-radius:18px; background:var(--field);}
+.ps-edit-canvas{display:block; height:min(34vh, 330px); width:auto; max-width:100%; border-radius:14px; background:#F8FAFC; border:1px solid var(--line); touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none;}
+.ps-edit-canvas:active{cursor:grabbing;}
+.ps-edit-hint{font-size:11.5px; font-weight:600; color:var(--muted); line-height:1.5; margin:9px 0 11px; text-align:center;}
+.ps-edit-row{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:12px;}
+.ps-edit-row .btn{min-height:44px; font-size:13px; padding:6px 8px; margin:0;}
+.ps-edit-val{font-weight:800; color:var(--blue-700); font-variant-numeric:tabular-nums;}
+.ps-slider{display:block; width:100%; height:28px; margin:0; accent-color:var(--blue);}
+.ps-edit-actions{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:14px 0 0;}
+.ps-edit-actions .btn{min-height:46px; font-size:13px; padding:6px 4px; margin:0;}
 
 /* ---------- Print & PDF Sheet Modal ---------- */
 .print-sheet{display:none;}
@@ -888,7 +928,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 <div class="app" id="app">
 
   <!-- ================= HOME : 메인 도구모음 (첫 진입 화면) ================= -->
-  <section class="app-view home-view" id="homeView" aria-label="공무원 실무 도구함 홈">
+  <section class="app-view home-view" id="homeView" aria-label="공무원·교원·교직원 실무 도구함 홈">
     <header class="home-header">
       <div class="home-top">
         <div class="home-brand">
@@ -897,7 +937,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           </span>
           <div class="home-brand-text">
             <div class="home-title" role="heading" aria-level="1">공무원 실무 도구함</div>
-            <div class="home-sub">여비·정산부터 서류까지 한 곳에서</div>
+            <div class="home-sub">공무원·교원·교직원 여비·정산·서류</div>
           </div>
         </div>
         <div class="home-chips">
@@ -907,9 +947,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       </div>
       <div class="home-search">
         <span class="home-search-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
-        <input id="homeSearch" class="home-search-input" type="search" placeholder="빠른 도구 검색 (영수증 · 가림 · 사진대지)" autocomplete="off" aria-label="도구 검색">
+        <input id="homeSearch" class="home-search-input" type="search" placeholder="빠른 도구 검색 (영수증 · 가림 · 체험학습)" autocomplete="off" aria-label="도구 검색">
         <button type="button" class="home-search-clear" id="homeSearchClear" hidden aria-label="검색어 지우기">&times;</button>
       </div>
+      <p class="home-audience">공무원뿐 아니라 <b>교원·교직원(선생님)</b>도 함께 쓰는 실무 도구</p>
     </header>
 
     <div class="home-main">
@@ -919,19 +960,19 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           <span class="home-sec-note" id="homeToolsNote">8개 도구</span>
         </div>
         <div class="app-grid" id="homeAppGrid">
-          <button type="button" class="app-icon" id="homeAppYeobi" data-tool="yeobi" data-keywords="여비 정산 출장 국내 관내 관외 교통비 계산 ktx">
+          <button type="button" class="app-icon" id="homeAppYeobi" data-tool="yeobi" data-keywords="여비 정산 출장 국내 관내 관외 교통비 계산 ktx 선생님 교사 교원 교직원 에듀파인 나이스 neis 체험학습 인솔">
             <span class="app-tile tile-blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg></span>
             <span class="app-label">여비·정산</span>
           </button>
-          <button type="button" class="app-icon" id="homeAppReceipt" data-tool="receipt" data-keywords="영수증 pdf 정산서 출장 증빙 첨부">
+          <button type="button" class="app-icon" id="homeAppReceipt" data-tool="receipt" data-keywords="영수증 pdf 정산서 출장 증빙 첨부 교구 구입 체험학습 교사 교원">
             <span class="app-tile tile-green" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l3.5 3.5V20a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V7.5h3.5"/><path d="M8.5 11.5h6M8.5 14.5h6M8.5 17.5h3.5"/></svg></span>
             <span class="app-label">영수증 PDF</span>
           </button>
-          <button type="button" class="app-icon" id="homeAppMask" data-tool="mask" data-keywords="개인정보 가림 마스킹 주민등록번호 전화번호 이메일 계좌번호">
+          <button type="button" class="app-icon" id="homeAppMask" data-tool="mask" data-keywords="개인정보 가림 마스킹 주민등록번호 전화번호 이메일 계좌번호 가정통신문 학생 학부모 연락처 사진 선생님 교사">
             <span class="app-tile tile-indigo" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.3l7 2.8v5.3c0 4.4-2.9 7.9-7 9.1-4.1-1.2-7-4.7-7-9.1V6.1l7-2.8z"/><path d="M8.5 11.8h7M8.5 14.8h4.5"/></svg></span>
             <span class="app-label">개인정보 가림</span>
           </button>
-          <button type="button" class="app-icon" id="homeAppPhoto" data-tool="photoSheet" data-keywords="현장 사진대지 사진 pdf 보고서">
+          <button type="button" class="app-icon" id="homeAppPhoto" data-tool="photoSheet" data-keywords="현장 사진대지 사진 pdf 보고서 체험학습 학교 행사 현장학습 수학여행 선생님 교사">
             <span class="app-tile tile-orange" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.7"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.7"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.7"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.7"/></svg></span>
             <span class="app-label">현장 사진대지</span>
           </button>
@@ -939,11 +980,11 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
             <span class="app-tile tile-sky" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16l1.5-4.8A2 2 0 0 1 7.9 9.8h8.2a2 2 0 0 1 1.9 1.4L19.5 16"/><rect x="3" y="15.5" width="18" height="3.8" rx="1.3"/><circle cx="7" cy="19.3" r="1.4"/><circle cx="17" cy="19.3" r="1.4"/><path d="M6.5 13h11"/></svg></span>
             <span class="app-label">자차·유류비</span>
           </button>
-          <button type="button" class="app-icon" id="homeAppOverseas" data-tool="overseas" data-keywords="국외여비 해외 출장 달러 체재비 항공운임">
+          <button type="button" class="app-icon" id="homeAppOverseas" data-tool="overseas" data-keywords="국외여비 해외 출장 달러 체재비 항공운임 교원 교사">
             <span class="app-tile tile-violet" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L3 10.5l6.6 2.7L12.3 20 21 3z"/><path d="M9.6 13.2L21 3"/></svg></span>
             <span class="app-label">국외여비</span>
           </button>
-          <button type="button" class="app-icon" id="homeAppQna" data-tool="qna" data-keywords="규정 qna 질문 감사 지적 숙박비 식비 공용차">
+          <button type="button" class="app-icon" id="homeAppQna" data-tool="qna" data-keywords="규정 qna 질문 감사 지적 숙박비 식비 공용차 선생님 교사 교원 교직원 에듀파인 나이스 neis 체험학습">
             <span class="app-tile tile-slate" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H20v15.5H6.2A2.2 2.2 0 0 0 4 20.7V5.2z"/><path d="M4 20.7A2.2 2.2 0 0 1 6.2 18.5H20v2.2H6.2A2.2 2.2 0 0 1 4 20.7z"/><path d="M9 8h7M9 11.5h5"/></svg></span>
             <span class="app-label">규정·Q&amp;A</span>
           </button>
@@ -1588,7 +1629,15 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 
       <div class="card" id="pfCard">
         <h2 class="card-title"><span class="card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.3-3.5 4.1-5.2 7.2-5.2s5.9 1.7 7.2 5.2"/></svg></span>내 기본 프로필 <span class="pf-saved" id="pfSavedState">미저장</span></h2>
-        <p class="pf-lead">한 번 저장하면 국내출장 출발지, 자차 유종·연비, 국외 직급·할인정액제가 각 탭 기본값으로 자동 반영됩니다.</p>
+        <p class="pf-lead">직종(공무원 / 교원·교직원)을 고르면 학교 출장에 맞는 안내를 함께 보여 드립니다. 한 번 저장하면 국내출장 출발지, 자차 유종·연비, 국외 직급·할인정액제가 각 탭 기본값으로 자동 반영됩니다.</p>
+        <div class="field">
+          <label class="field-label" for="pfJob">직종 <span class="hint">교원·교직원 안내</span></label>
+          <select id="pfJob" class="input">
+            <option value="civil">공무원 (일반직·행정직)</option>
+            <option value="teacher">교원·교직원 (선생님)</option>
+          </select>
+          <p class="hint-line" id="pfJobHint">소속 기관의 여비 조례·지침을 기준으로 계산합니다. 공립학교 교원·교직원은 직종에서 선택하세요.</p>
+        </div>
         <div class="field">
           <label class="field-label" for="pfRegion">근무지 시·도 <span class="hint">국내출장 출발지 기본값</span></label>
           <select id="pfRegion" class="input"></select>
@@ -1828,13 +1877,15 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           <button type="button" class="chip" data-kw="관내">관내·관외</button>
           <button type="button" class="chip" data-kw="자가용">자가용</button>
           <button type="button" class="chip" data-kw="국외">국외출장</button>
+          <button type="button" class="chip" data-kw="교원">교원·교직원</button>
+          <button type="button" class="chip" data-kw="체험학습">현장체험학습</button>
         </div>
         <p class="hint-line" id="qnaCount"></p>
         <div id="qnaList"></div>
         <p class="empty" id="qnaEmpty" hidden>검색 결과가 없습니다. 다른 키워드로 검색해 보세요.</p>
       </div>
 
-      <p class="foot-note">본 앱의 계산 결과는 「공무원 여비 규정」(2026.10.2 시행)과 인사혁신처 「공무원보수 등의 업무지침」 공무원여비업무 처리기준을 바탕으로 한 참고용 산출입니다. 지방공무원은 소속 지방자치단체의 여비 조례, 그 밖의 기관은 기관 규정에 따릅니다.</p>
+      <p class="foot-note">본 앱의 계산 결과는 「공무원 여비 규정」(2026.10.2 시행)과 인사혁신처 「공무원보수 등의 업무지침」 공무원여비업무 처리기준을 바탕으로 한 참고용 산출입니다. 지방공무원은 소속 지방자치단체의 여비 조례, 그 밖의 기관은 기관 규정에 따릅니다. 공립학교 교원·교직원은 소속 시·도교육청의 여비 조례·지침에 따릅니다.</p>
     </section>
 
   </main>
@@ -1872,13 +1923,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       <span class="sub-head-spacer" aria-hidden="true"></span>
     </header>
     <div class="sub-main">
-      <div class="note mb">출장 영수증을 모아 <b>A4 정산서 PDF</b>로 한 번에 정리합니다. 항목별 금액과 첨부 사진이 그대로 들어갑니다.</div>
+      <div class="note mb">출장 영수증을 모아 <b>A4 정산서 PDF</b>로 한 번에 정리합니다. 항목별 금액과 첨부 사진이 그대로 들어가며, <b>교구 구입·현장체험학습 정산</b> 영수증도 같은 양식으로 묶을 수 있습니다.</div>
 
       <div class="card">
         <h2 class="card-title"><span class="card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12h5M8 15.5h5"/></svg></span>출장 정보</h2>
         <div class="field">
           <label class="field-label" for="rcTripName">출장명</label>
-          <input id="rcTripName" class="input" type="text" placeholder="예: 부산 시·군 현장 점검" autocomplete="off">
+          <input id="rcTripName" class="input" type="text" placeholder="예: 현장 점검 · 현장체험학습 정산" autocomplete="off">
         </div>
         <div class="grid-2">
           <div class="field">
@@ -1922,7 +1973,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
         </div>
         <div class="field">
           <label class="field-label" for="rcMemo">내용 <span class="hint">선택</span></label>
-          <input id="rcMemo" class="input" type="text" placeholder="예: 남항대교 통행료" autocomplete="off">
+          <input id="rcMemo" class="input" type="text" placeholder="예: 남항대교 통행료 · 교구 구입비" autocomplete="off">
         </div>
         <div class="rc-photo-row">
           <label class="btn btn-secondary rc-photo-btn" for="rcPhotoInput">
@@ -1933,6 +1984,17 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           <span class="rc-photo-count" id="rcPhotoCount">0장 첨부</span>
         </div>
         <div class="rc-thumbs" id="rcPendingThumbs" hidden></div>
+        <div class="rc-ocr-box" id="rcOcrBox" hidden>
+          <div class="rc-ocr-row">
+            <button type="button" class="btn btn-secondary rc-ocr-btn" id="rcOcrBtn">🔍 영수증 자동 인식</button>
+            <label class="rc-ocr-auto"><input type="checkbox" id="rcOcrAuto" checked><span>첨부 시 자동 인식</span></label>
+          </div>
+          <p class="rc-ocr-hint">기기 안에서 영수증 글자를 읽어 금액·날짜·상호를 입력칸에 채워 드립니다. 사진은 외부로 보내지 않습니다.</p>
+          <div class="rc-ocr-result" id="rcOcrResult" hidden>
+            <p class="rc-ocr-summary" id="rcOcrSummary"></p>
+            <details class="rc-ocr-raw"><summary>인식된 원문 보기</summary><pre id="rcOcrRaw"></pre></details>
+          </div>
+        </div>
         <button type="button" class="btn btn-primary rc-add-btn" id="rcAddBtn">영수증 항목 추가</button>
         <p class="hint-line">사진은 항목을 추가할 때 함께 저장됩니다. 한 항목에 여러 장을 붙일 수 있어요.</p>
       </div>
@@ -1950,7 +2012,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           <span class="rc-total-amt" id="rcYeobiTotal">0원</span>
         </div>
         <button type="button" class="btn btn-primary rc-pdf-btn" id="rcPdfBtn">정산서 PDF 만들기</button>
-        <p class="hint-line">여비 계산 내역·영수증 목록·첨부 사진이 한 장의 A4 정산서로 만들어집니다.</p>
+        <p class="hint-line">여비 계산 내역·영수증 목록·첨부 사진이 한 장의 A4 정산서로 만들어집니다. 교구 구입·체험학습 정산에도 그대로 쓰세요.</p>
       </div>
     </div>
   </section>
@@ -1969,18 +2031,19 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       </div>
 
       <div id="maskTextPane">
-        <div class="note mb">주민등록번호·전화번호·이메일·계좌번호를 자동으로 <b>***</b> 가려 줍니다. 붙여넣는 즉시 가려지며, 가린 내용은 이 화면 밖으로 나가지 않습니다.</div>
+        <div class="note mb">주민등록번호·전화번호·이메일·계좌번호를 자동으로 <b>***</b> 가려 줍니다. <b>가정통신문·안내문에 담긴 학생·학부모 연락처</b>를 올리기 전에 가려 두기 좋습니다. 붙여넣는 즉시 가려지며, 가린 내용은 이 화면 밖으로 나가지 않습니다.</div>
 
         <div class="card">
           <h2 class="card-title"><span class="card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 9.5h7M8.5 13h5M8.5 16.5h4"/></svg></span>원문 붙여넣기</h2>
           <label class="sr-only" for="maskInput">가릴 원문</label>
-          <textarea id="maskInput" class="rw-textarea mask-textarea" placeholder="가릴 내용을 붙여넣거나 입력하세요.&#10;예: 홍길동 900101-1234567 / 010-1234-5678 / hong@example.com"></textarea>
+          <textarea id="maskInput" class="rw-textarea mask-textarea" placeholder="가릴 내용을 붙여넣거나 입력하세요.&#10;예: 홍길동 900101-1234567 / 학부모 010-1234-5678 / parents@example.com"></textarea>
           <div class="mask-opts" role="group" aria-label="가릴 항목 선택">
             <label class="mask-opt"><input type="checkbox" id="maskOptRrn" checked><span>주민등록번호</span></label>
             <label class="mask-opt"><input type="checkbox" id="maskOptPhone" checked><span>전화번호</span></label>
             <label class="mask-opt"><input type="checkbox" id="maskOptEmail" checked><span>이메일</span></label>
             <label class="mask-opt"><input type="checkbox" id="maskOptAcct" checked><span>계좌번호</span></label>
           </div>
+          <button type="button" class="btn btn-secondary mask-sample-btn" id="maskSampleBtn">가정통신문 예시 넣기</button>
         </div>
 
         <div class="card">
@@ -1997,7 +2060,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       </div>
 
       <div id="maskPhotoPane" hidden>
-        <div class="note mb">사진 속 주민등록번호·전화번호·주소 등을 손가락으로 <b>드래그</b>해 모자이크·가림 처리합니다. 사진은 <b>기기 안에서만</b> 처리되며 외부로 전송되지 않습니다.</div>
+        <div class="note mb">사진 속 주민등록번호·전화번호·주소 등을 손가락으로 <b>드래그</b>해 모자이크·가림 처리합니다. <b>가정통신문·학교 행사 사진 속 학생·학부모 이름·연락처·얼굴</b>을 가릴 때 그대로 쓰세요. 사진은 <b>기기 안에서만</b> 처리되며 외부로 전송되지 않습니다.</div>
 
         <div class="card">
           <h2 class="card-title"><span class="card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2 2 0 0 1 6 6.5h2l1.2-1.8h5.6L16 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z"/><circle cx="12" cy="12.5" r="3.4"/></svg></span>사진 불러오기 <span class="mask-count mp-box-count" id="maskBoxCount">0개 영역 가림</span></h2>
@@ -2013,7 +2076,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
               <canvas id="maskSelectCanvas" class="mp-canvas mp-select" aria-hidden="true"></canvas>
             </div>
           </div>
-          <p class="hint-line" id="maskPhotoHint">사진을 불러온 뒤 가릴 부분을 손가락이나 마우스로 드래그하세요. 다른 사진을 선택하면 가림 영역이 초기화됩니다.</p>
+          <p class="hint-line" id="maskPhotoHint">사진을 불러온 뒤 가릴 부분(학생 이름·연락처·얼굴 등)을 손가락이나 마우스로 드래그하세요. 다른 사진을 선택하면 가림 영역이 초기화됩니다.</p>
         </div>
 
         <div class="card">
@@ -2042,13 +2105,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       <span class="sub-head-spacer" aria-hidden="true"></span>
     </header>
     <div class="sub-main">
-      <div class="note mb">현장 사진 최대 4장을 <b>A4 2×2 사진대지</b>로 정리합니다. 현장명·촬영일·설명이 함께 들어갑니다.</div>
+      <div class="note mb">현장 사진 최대 4장을 <b>A4 2×2 사진대지</b>로 정리합니다. 현장 점검은 물론 <b>현장체험학습·학교 행사</b> 보고에도 그대로 쓰며, 현장명·촬영일·설명이 함께 들어갑니다.</div>
 
       <div class="card">
         <h2 class="card-title"><span class="card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.5-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.5 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg></span>현장 정보</h2>
         <div class="field">
-          <label class="field-label" for="psSite">현장명</label>
-          <input id="psSite" class="input" type="text" placeholder="예: 부산 남항 배수펌프장" autocomplete="off">
+          <label class="field-label" for="psSite">현장명 <span class="hint">현장 점검 · 체험학습 · 학교 행사</span></label>
+          <input id="psSite" class="input" type="text" placeholder="예: 부산 남항 배수펌프장 · 3학년 현장체험학습" autocomplete="off">
         </div>
         <div class="field">
           <label class="field-label" for="psDate">촬영일</label>
@@ -2056,7 +2119,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
         </div>
         <div class="field">
           <label class="field-label" for="psDesc">설명 <span class="hint">선택</span></label>
-          <textarea id="psDesc" class="rw-textarea" placeholder="예: 배수로 맨홀 주변 침하 및 도색 박리 확인"></textarea>
+          <textarea id="psDesc" class="rw-textarea" placeholder="예: 배수로 맨홀 주변 침하 확인 · 현장체험학습 인솔 및 안전교육 실시"></textarea>
         </div>
       </div>
 
@@ -2067,9 +2130,17 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           사진 선택 (최대 4장)
           <input id="psPhotoInput" class="sr-only" type="file" accept="image/*" multiple>
         </label>
+        <div class="seg ps-fit-seg" id="psFitSeg" role="tablist" aria-label="사진 배치 방식">
+          <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-psfit="contain">맞춤(안 잘림)<small>원본 비율 유지</small></button>
+          <button type="button" class="seg-btn" role="tab" aria-selected="false" data-psfit="cover">채우기(자름)<small>칸에 꽉 채움</small></button>
+        </div>
+        <label class="ps-auto-row" for="psAutoFit">
+          <input id="psAutoFit" type="checkbox">
+          <span>자동 배율<small>칸 비율과 비슷한 사진만 여백 없이 자동으로 꽉 채웁니다</small></span>
+        </label>
         <div class="ps-grid" id="psGrid"></div>
         <button type="button" class="btn btn-primary ps-pdf-btn" id="psPdfBtn">사진대지 PDF 만들기</button>
-        <p class="hint-line">사진은 번호 순서대로 2×2 칸에 채워집니다. 칸의 ×를 누르면 뺄 수 있어요.</p>
+        <p class="hint-line">사진은 번호 순서대로 2×2 칸에 채워집니다. 기본 <b>맞춤(안 잘림)</b>은 사진 원본 비율을 그대로 살려 <b>1px도 잘리지 않게</b> 칸 안에 넣습니다. 사진 칸을 누르면 <b>회전·배율·밝기 편집</b>이 열리고, ×를 누르면 뺄 수 있어요.</p>
       </div>
     </div>
   </section>
@@ -2095,6 +2166,38 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       <button type="button" class="btn btn-secondary" id="pngSaveBtn">이미지 저장</button>
       <button type="button" class="btn btn-secondary" id="pdfShareBtn">공유하기</button>
       <button type="button" class="btn btn-secondary" id="pdfPrintBtn">브라우저 인쇄</button>
+    </div>
+  </div>
+</div>
+
+<div class="ps-edit-backdrop" id="psEditBackdrop" role="dialog" aria-modal="true" aria-labelledby="psEditTitle">
+  <div class="ps-edit-sheet">
+    <div class="pdf-head">
+      <h3 id="psEditTitle">사진 편집</h3>
+      <button type="button" class="pdf-close" id="psEditCloseBtn" aria-label="닫기">&times;</button>
+    </div>
+    <div class="ps-edit-body">
+      <div class="ps-edit-stage">
+        <canvas id="psEditCanvas" class="ps-edit-canvas" width="522" height="569" aria-label="사진 편집 미리보기"></canvas>
+      </div>
+      <p class="ps-edit-hint" id="psEditHint">사진을 드래그해 위치를 옮기고, 회전·배율·밝기를 조절한 뒤 적용을 누르세요. (배율 100% 초과 시 드래그 이동)</p>
+      <div class="ps-edit-row">
+        <button type="button" class="btn btn-secondary" id="psEditRotateBtn">↻ 90° 회전</button>
+        <button type="button" class="btn btn-secondary" id="psEditAutoBtn">자동 맞춤</button>
+      </div>
+      <div class="field">
+        <label class="field-label" for="psEditZoom">배율 <span class="ps-edit-val" id="psEditZoomVal">100%</span></label>
+        <input id="psEditZoom" class="ps-slider" type="range" min="100" max="300" step="5" value="100">
+      </div>
+      <div class="field">
+        <label class="field-label" for="psEditBright">밝기 <span class="ps-edit-val" id="psEditBrightVal">기본</span></label>
+        <input id="psEditBright" class="ps-slider" type="range" min="-50" max="50" step="5" value="0">
+      </div>
+      <div class="ps-edit-actions">
+        <button type="button" class="btn btn-secondary" id="psEditResetBtn">원래대로</button>
+        <button type="button" class="btn btn-secondary" id="psEditCancelBtn">취소</button>
+        <button type="button" class="btn btn-primary" id="psEditApplyBtn">적용</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2747,6 +2850,39 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
         '<li>국외 출장은 직급 구분(제1호 가~라목, 제2호)과 국가·도시 등급에 따라 일비·식비·숙박비 상한이 모두 달라집니다.</li>' +
         '</ul>',
       ref: '근거: 공무원 여비 규정 별표 2·별표 4'
+    },
+    {
+      cat: '교원·교직원',
+      q: '공립학교 선생님(교원·교직원)도 같은 여비 기준이 적용되나요?',
+      a: '<ul>' +
+        '<li>공립학교 교원은 지방공무원(교육공무원)으로, 소속 시·도교육청의 <b>「지방공무원 여비 조례」</b>와 교육청 지침을 따릅니다. 조례는 대체로 「공무원 여비 규정」과 같은 기준을 두고 있어(관내 4시간 이상 2만원·미만 1만원, 일비·식비 각 2만 5천원, 숙박비 상한 서울 10만·광역시 8만·그 밖의 지역 7만원) 이 앱의 계산을 그대로 참고할 수 있습니다.</li>' +
+        '<li>국외출장 직급 구분은 <b>교장(원장) 등은 제1호, 그 밖의 교원·교직원은 제2호</b>입니다.</li>' +
+        '<li>같은 기준이라도 학교 예산 사정이나 학교장 판단으로 여비를 감액하거나 지급하지 않을 수 있으므로(공무원 여비 규정 제28조 여비 조정), 최종 지급액은 소속 교육청·학교 지침을 확인하세요.</li>' +
+        '<li>사립학교 교원은 학교법인의 정관·규정에 따릅니다.</li>' +
+        '</ul>',
+      ref: '근거: 공무원 여비 규정 제28조·별표 2, 지방공무원 여비 조례, 각 시·도교육청 여비 지급 지침'
+    },
+    {
+      cat: '체험학습',
+      q: '현장체험학습 인솔 출장 여비는 어떻게 처리하나요?',
+      a: '<ul>' +
+        '<li>학생을 인솔해 학교 밖에서 공무를 수행하는 것이므로 학교장의 <b>출장 명령</b>을 받고, 출장 여비는 일반 출장과 같은 기준으로 <b>학교운영비</b>에서 지급합니다(운임·숙박비·식비·일비).</li>' +
+        '<li>학교가 계약한 버스·숙박·식사를 제공받은 경우에는 <b>제공받은 항목만큼 감액 또는 미지급</b>합니다. 예를 들어 점심을 학교가 제공하면 그 끼니 식비는 빼고 정산합니다.</li>' +
+        '<li>근무지 내(같은 시·군·12km 미만) 당일 체험학습은 관내 출장 정액(4시간 이상 2만원·미만 1만원)만 지급하고 운임·식비·숙박비는 지급하지 않습니다.</li>' +
+        '<li>숙박형 체험학습이라도 인솔자 숙식이 계약에 포함되어 있으면 해당 숙박비·식비는 중복 지급하지 않도록 정산서에 제공 여부를 기재합니다.</li>' +
+        '</ul>',
+      ref: '근거: 공무원 여비 규정 제16조·제18조, 학교회계 세출예산 집행기준(인솔자 여비), 현장체험학습 운영 매뉴얼'
+    },
+    {
+      cat: '교원·교직원',
+      q: '교원·교직원 출장은 어디서 신청하고 어떻게 정산하나요?',
+      a: '<ul>' +
+        '<li><b>출장 신청·복무</b>: NEIS(나이스) 나의메뉴 &gt; 복무 &gt; 개인출장관리(관내는 개인근무상황신청)에서 신청하고 학교장 승인을 받습니다. 여비는 이 출장 명령으로 품의를 갈음합니다.</li>' +
+        '<li><b>정산 신청</b>: K-에듀파인 &gt; 지출관리 &gt; 지출지원 &gt; 출장여비 &gt; 여비정산신청에서 운임·숙박비 증빙을 올립니다. 여행을 마친 날의 다음 날부터 <b>2주일 이내</b>에 신청합니다(공무원 여비 규정 제8조의2).</li>' +
+        '<li>출장 신청서에 <b>관용차량 이용</b>(전세버스 포함)이나 <b>식사 제공</b> 여부를 체크하면 앱의 감액 기준(일비 1/2, 1식당 식비 1/3)이 그대로 반영됩니다.</li>' +
+        '<li>지출 담당자는 나이스 승인 내역과 K-에듀파인 지급 내역을 대조해 정산합니다.</li>' +
+        '</ul>',
+      ref: '근거: 공무원 여비 규정 제8조의2, 공립학교회계규칙, 시·도교육청 학교회계 예산편성·집행 지침'
     }
   ];
 
@@ -3483,7 +3619,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   var PROF_KEY = 'yeobi_profile';
   var HIST_TYPE_LABEL = { in: '관내', out: '관외', ov: '국외' };
   var RANK_LABEL = { '2': '제2호', '1-라': '제1호 라목', '1-다': '제1호 다목', '1-나': '제1호 나목', '1-가': '제1호 가목' };
-  var PROFILE_DEFAULT = { region: 'seoul', rank: '2', fuel: 'gasoline', eff: '', ovFlat: false };
+  var PROFILE_DEFAULT = { job: 'civil', region: 'seoul', rank: '2', fuel: 'gasoline', eff: '', ovFlat: false };
+  var JOB_LABEL = { civil: '공무원', teacher: '교원·교직원' };
   var historyList = [];
   var profile = null;
   var histClearArmed = false;
@@ -3702,8 +3839,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 
   /* ================= profile (내 기본 프로필) ================= */
   function sanitizeProfile(p) {
-    var out = { region: PROFILE_DEFAULT.region, rank: PROFILE_DEFAULT.rank, fuel: PROFILE_DEFAULT.fuel, eff: '', ovFlat: false };
+    var out = { job: PROFILE_DEFAULT.job, region: PROFILE_DEFAULT.region, rank: PROFILE_DEFAULT.rank, fuel: PROFILE_DEFAULT.fuel, eff: '', ovFlat: false };
     if (!p || typeof p !== 'object' || Array.isArray(p)) { return out; }
+    if (p.job === 'civil' || p.job === 'teacher') { out.job = p.job; }
     if (REGIONS.some(function (r) { return r.id === p.region; })) { out.region = p.region; }
     if (typeof p.rank === 'string' && RANK_LABEL[p.rank]) { out.rank = p.rank; }
     if (p.fuel && FUELS[p.fuel]) { out.fuel = p.fuel; }
@@ -3739,8 +3877,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (!profile) { strip.hidden = true; txt.textContent = ''; return; }
     var p = profile;
     var f = FUELS[p.fuel] || FUELS.gasoline;
-    txt.textContent = regionName(p.region) + ' · ' + profileRankText(p.rank) + ' · ' + f.label + ' ' + profileEffValue(p) + ' ' + f.effUnit + (p.ovFlat ? ' · 할인정액제' : '');
+    txt.textContent = regionName(p.region) + (p.job === 'teacher' ? ' · ' + JOB_LABEL.teacher : '') + ' · ' + profileRankText(p.rank) + ' · ' + f.label + ' ' + profileEffValue(p) + ' ' + f.effUnit + (p.ovFlat ? ' · 할인정액제' : '');
     strip.hidden = false;
+  }
+  function updatePfJobHint() {
+    var el = $('#pfJobHint');
+    if (!el) { return; }
+    var isTeacher = $('#pfJob').value === 'teacher';
+    el.textContent = isTeacher
+      ? '공립학교 교원·교직원은 시·도교육청 여비 조례·지침을 따르며, NEIS(나이스) 출장 신청과 K-에듀파인 여비 정산 절차를 거칩니다. 계산 기준은 공무원 여비 규정과 같습니다.'
+      : '소속 기관의 여비 조례·지침을 기준으로 계산합니다. 공립학교 교원·교직원은 직종에서 선택하세요.';
   }
   function updatePfEffHint() {
     var fuel = $('#pfFuel').value;
@@ -3751,11 +3897,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   }
   function renderProfileForm() {
     var p = profile || PROFILE_DEFAULT;
+    $('#pfJob').value = p.job || 'civil';
     $('#pfRegion').value = p.region;
     $('#pfRank').value = p.rank;
     $('#pfFuel').value = p.fuel;
     $('#pfEff').value = p.eff || '';
     $('#pfOvFlat').checked = !!p.ovFlat;
+    updatePfJobHint();
     updatePfEffHint();
     var st = $('#pfSavedState');
     if (profile) {
@@ -3797,7 +3945,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       if (isFinite(ev) && ev > 0) { eff = String(Math.round(ev * 100) / 100); }
     }
     var p = sanitizeProfile({
-      region: $('#pfRegion').value, rank: $('#pfRank').value, fuel: $('#pfFuel').value, eff: eff, ovFlat: $('#pfOvFlat').checked
+      job: $('#pfJob').value, region: $('#pfRegion').value, rank: $('#pfRank').value, fuel: $('#pfFuel').value, eff: eff, ovFlat: $('#pfOvFlat').checked
     });
     p.savedAt = Date.now();
     profile = p;
@@ -3838,6 +3986,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       }).join('');
     }
     $('#pfRegion').value = PROFILE_DEFAULT.region;
+    $('#pfJob').value = PROFILE_DEFAULT.job;
     $('#pfRank').value = PROFILE_DEFAULT.rank;
     $('#pfFuel').value = PROFILE_DEFAULT.fuel;
     $('#pfEffUnit').textContent = FUELS[PROFILE_DEFAULT.fuel].effUnit;
@@ -4138,6 +4287,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   $('#pfSaveBtn').addEventListener('click', saveProfile);
   $('#pfResetBtn').addEventListener('click', resetProfile);
   $('#pfFuel').addEventListener('change', updatePfEffHint);
+  $('#pfJob').addEventListener('change', updatePfJobHint);
   bindDecimalInput($('#pfEff'), updatePfEffHint);
   $('#pfMonthFilter').addEventListener('change', function () { renderDashboard(); updateCsvMeta(); });
   $('#pfCsvBtn').addEventListener('click', exportCsv);
@@ -4561,6 +4711,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     });
     window.scrollTo(0, 0);
     if (name === 'yeobi') { refreshVisiblePreviews(); }
+    if (name === 'receipt') { rcOcrSync(); }
     if (name === 'home') { renderHome(); }
   }
 
@@ -4743,16 +4894,27 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     }
     return lines;
   }
-  function drawCoverImage(ctx, img, x, y, w, h, radius) {
+  /* 사진 배치 공용: mode 'contain'(기본·원본 비율 유지, 1px도 안 잘림) | 'cover'(칸에 꽉 채움) */
+  function drawFitImage(ctx, img, x, y, w, h, radius, mode) {
     ctx.save();
     roundRectPath(ctx, x, y, w, h, radius || 0);
     ctx.clip();
     var iw = img.naturalWidth || img.width || 1;
     var ih = img.naturalHeight || img.height || 1;
-    var scale = Math.max(w / iw, h / ih);
+    var scale = mode === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih);
     var dw = iw * scale, dh = ih * scale;
-    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    var dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, dx, dy, dw, dh);
     ctx.restore();
+    return { x: dx, y: dy, w: dw, h: dh };
+  }
+  function drawContainImage(ctx, img, x, y, w, h, radius) {
+    return drawFitImage(ctx, img, x, y, w, h, radius, 'contain');
+  }
+  function drawCoverImage(ctx, img, x, y, w, h, radius) {
+    return drawFitImage(ctx, img, x, y, w, h, radius, 'cover');
   }
   function drawDocHeader(ctx, title, sub, W, pad) {
     ctx.fillStyle = '#3182F6';
@@ -4835,7 +4997,269 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     }).join('');
     box.hidden = rcPending.length === 0;
     $('#rcPhotoCount').textContent = rcPending.length + '장 첨부';
+    if (rcPending.length === 0) {
+      var ocrRes = $('#rcOcrResult');
+      if (ocrRes) { ocrRes.hidden = true; }
+    }
   }
+  /* ---- 2-B. 영수증 온디바이스 OCR (안드로이드 APK 네이티브 브리지 · 브라우저에서는 조용히 숨김) ---- */
+  var rcOcrBusy = false;
+  var rcCatTouched = false;
+  function rcOcrPlugin() {
+    try {
+      var cap = window.Capacitor;
+      var plugin = cap && cap.Plugins && cap.Plugins.ReceiptOcr;
+      if (plugin && typeof plugin.recognize === 'function') { return plugin; }
+    } catch (e) {}
+    return null;
+  }
+  function rcOcrSync() {
+    var box = $('#rcOcrBox');
+    if (!box) { return; }
+    box.hidden = !rcOcrPlugin();
+  }
+  function rcOcrSetBusy(busy) {
+    rcOcrBusy = busy;
+    var btn = $('#rcOcrBtn');
+    if (!btn) { return; }
+    btn.disabled = busy;
+    btn.textContent = busy ? '영수증 읽는 중…' : '🔍 영수증 자동 인식';
+  }
+  function rcOcrRun(opts) {
+    opts = opts || {};
+    var plugin = rcOcrPlugin();
+    if (!plugin || rcOcrBusy) { return; }
+    if (!rcPending.length) {
+      if (!opts.silent) { showToast('먼저 영수증 사진을 첨부해 주세요'); }
+      return;
+    }
+    var photo = rcPending[rcPending.length - 1];
+    var dataUrl = photo.ocrDataUrl || photo.dataUrl || '';
+    if (!dataUrl) { return; }
+    rcOcrSetBusy(true);
+    var finish = function (res) {
+      rcOcrSetBusy(false);
+      var text = res && typeof res === 'object' ? (res.text != null ? res.text : '') : (res == null ? '' : String(res));
+      var raw = String(text || '').trim();
+      try { delete photo.ocrDataUrl; } catch (e) {}
+      if (!raw) {
+        if (!opts.silent) { showToast('영수증 글자를 인식하지 못했어요. 직접 입력해 주세요'); }
+        return;
+      }
+      rcApplyOcrResult(rcParseReceiptText(raw), raw, { overwrite: !!opts.overwrite });
+    };
+    var fail = function () {
+      rcOcrSetBusy(false);
+      try { delete photo.ocrDataUrl; } catch (e) {}
+      if (!opts.silent) { showToast('영수증 인식에 실패했어요. 직접 입력해 주세요'); }
+    };
+    try {
+      Promise.resolve(plugin.recognize({ dataUrl: dataUrl })).then(finish).catch(fail);
+    } catch (e) { fail(); }
+  }
+  function rcSetIfEmpty(el, val, overwrite) {
+    if (!el || !val) { return false; }
+    if (!overwrite && String(el.value || '').trim()) { return false; }
+    el.value = val;
+    return true;
+  }
+  function rcApplyOcrResult(parsed, raw, opts) {
+    opts = opts || {};
+    var overwrite = !!opts.overwrite;
+    var filled = [];
+    var amtEl = $('#rcAmount');
+    if (parsed.amount > 0 && amtEl) {
+      if (overwrite || !String(amtEl.value || '').trim()) {
+        amtEl.value = String(parsed.amount);
+        filled.push('금액');
+      }
+    }
+    var catEl = $('#rcCat');
+    if (catEl) {
+      if (parsed.category && (overwrite || !rcCatTouched)) {
+        if (catEl.value !== parsed.category) { catEl.value = parsed.category; filled.push('항목'); }
+      } else if (!parsed.category && !rcCatTouched && catEl.value !== 'etc') {
+        catEl.value = 'etc';
+      }
+    }
+    var memoEl = $('#rcMemo');
+    if (parsed.merchant && rcSetIfEmpty(memoEl, parsed.merchant.slice(0, 60), overwrite)) { filled.push('내용'); }
+    var tripEl = $('#rcTripName');
+    if (parsed.merchant && tripEl && !String(tripEl.value || '').trim()) {
+      tripEl.value = parsed.merchant.slice(0, 60);
+      filled.push('출장명');
+    }
+    var dateEl = $('#rcTripDate');
+    if (parsed.date && dateEl && (overwrite || !dateEl.value || dateEl.value === todayStr())) {
+      if (dateEl.value !== parsed.date) { dateEl.value = parsed.date; filled.push('출장일'); }
+    }
+    var parts = [];
+    if (parsed.amount > 0) { parts.push('금액 ' + won(parsed.amount)); }
+    if (parsed.date) { parts.push('날짜 ' + parsed.date); }
+    if (parsed.merchant) { parts.push('상호 ' + parsed.merchant); }
+    if (parsed.category) { parts.push('항목 ' + (RC_CATS[parsed.category] || '기타')); }
+    var sumEl = $('#rcOcrSummary');
+    var rawEl = $('#rcOcrRaw');
+    var resBox = $('#rcOcrResult');
+    if (sumEl) {
+      sumEl.textContent = parts.length
+        ? ('추출: ' + parts.join(' · ') + ' — 입력칸에 채웠으니 확인 후 수정하세요.')
+        : '금액·날짜·상호를 찾지 못했어요. 원문을 보고 직접 입력해 주세요.';
+    }
+    if (rawEl) { rawEl.textContent = raw; }
+    if (resBox) { resBox.hidden = false; }
+    if (filled.length) { showToast('영수증에서 ' + filled.join('·') + ' 자동 입력'); }
+    else if (parts.length) { showToast('영수증에서 값을 찾았지만 입력칸이 이미 채워져 있어요'); }
+    else { showToast('영수증을 읽었지만 자동으로 채울 값을 찾지 못했어요'); }
+  }
+
+  /* ---- 2-C. 한국어 영수증 텍스트 파서 (금액·날짜·상호·항목 추정) ---- */
+  var RC_MERCHANT_SKIP = /^(영수증|매출전표|매출표|신용카드|체크카드|카드매출|고객용|가맹점용|영수증서|계산서|세금계산서|현금영수증|간이영수증|지출증빙|소득공제|공급받는자용|공급자용|승인|승인내역|거래내역|구매내역|주문내역|포인트|적립|안내|감사합니다|이용해주셔서|카드번호|승인번호|가맹점번호|사업자번호|일시|날짜|전화번호|주소|대표자|합계|총액|금액)/;
+  function rcIsValidYmd(y, m, d) {
+    y = Number(y); m = Number(m); d = Number(d);
+    if (!(y >= 2000 && y <= 2099) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) { return null; }
+    var dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) { return null; }
+    return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
+  }
+  function rcFindDate(text) {
+    var t = String(text || '');
+    var m;
+    var re1 = /(20\d{2})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})\s*일?/g;
+    while ((m = re1.exec(t))) {
+      var d1 = rcIsValidYmd(m[1], m[2], m[3]);
+      if (d1) { return d1; }
+    }
+    var re2 = /(?:^|[^\d])(\d{2})\s*[-.\/]\s*(\d{1,2})\s*[-.\/]\s*(\d{1,2})(?!\d)/g;
+    while ((m = re2.exec(t))) {
+      var d2 = rcIsValidYmd(2000 + Number(m[1]), m[2], m[3]);
+      if (d2) { return d2; }
+    }
+    var re3 = /(?:^|[^\d])(20\d{2})(\d{2})(\d{2})(?!\d)/g;
+    while ((m = re3.exec(t))) {
+      var d3 = rcIsValidYmd(m[1], m[2], m[3]);
+      if (d3) { return d3; }
+    }
+    return null;
+  }
+  function rcExtractAmounts(line) {
+    var s = String(line || '').replace(/(\d),\s+(?=\d{3}\b)/g, '$1,');
+    s = s.replace(/20\d{2}\s*[-.\/]\s*\d{1,2}\s*[-.\/]\s*\d{1,2}/g, ' ')
+         .replace(/[0-9*]+(?:\s*-\s*[0-9*]+){2,}/g, ' ')
+         .replace(/\d{1,2}\s*:\s*\d{2}(?::\d{2})?/g, ' ')
+         .replace(/(\d{2,6})\s*-\s*(\d{2,6})\s*-\s*(\d{2,7})/g, ' ')
+         .replace(/\d{6}\s*-\s*\d{7}/g, ' ');
+    var out = [];
+    var re = /(\d{1,3}(?:,\d{3})+|\d{3,9})(?:\s*원)?/g;
+    var m;
+    while ((m = re.exec(s))) {
+      var raw = m[1];
+      var v = Number(raw.replace(/,/g, ''));
+      if (!isFinite(v)) { continue; }
+      if (!/,/.test(raw) && !/원/.test(m[0]) && v >= 2000 && v <= 2099) { continue; }
+      if (v < 100 || v > 99999999) { continue; }
+      out.push(v);
+    }
+    return out;
+  }
+  function rcAmountScore(compact) {
+    var s = 0;
+    if (/(금액합계|합계금액)/.test(compact)) { s = 13; }
+    else if (/(총합계|총액|총결제|결제대상금액|결제금액|승인금액|카드승인|매출금액|청구금액|받을금액|청구액|결제액|승인액)/.test(compact)) { s = 12; }
+    else if (/합계/.test(compact) && !/(수량|건수|개수|매수)/.test(compact)) { s = 10; }
+    else if (/금액/.test(compact)) { s = 8; }
+    else if (/원/.test(compact)) { s = 4; }
+    if (/(부가세|공급가액|과세|면세|할인|거스름|현금|받은금액|투입금액|선결제|예치)/.test(compact) && !/(총액|합계|승인|결제금액|청구|받을금액)/.test(compact)) { s -= 4; }
+    if (/(승인번호|사업자|가맹점번호|카드번호|거래번호|전표번호|영수증번호|일련번호|TEL|전화번호)/.test(compact) && !/(금액|합계)/.test(compact)) { s -= 6; }
+    return s;
+  }
+  function rcFindAmount(lines) {
+    var best = null;
+    var bestAny = null;
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var compact = line.replace(/\s+/g, '');
+      var vals = rcExtractAmounts(line);
+      var score = rcAmountScore(compact);
+      if (!vals.length && score >= 8 && i + 1 < lines.length) {
+        var nv = rcExtractAmounts(lines[i + 1]);
+        if (nv.length) { vals = nv; score += 1; }
+      }
+      if (!vals.length) { continue; }
+      if (score >= 8) {
+        var c = { value: Math.max.apply(null, vals), score: score, line: line, kw: true };
+        if (!best || c.score > best.score || (c.score === best.score && c.value > best.value)) { best = c; }
+      }
+      if (score >= 0) {
+        var v = Math.max.apply(null, vals);
+        if (!bestAny || score > bestAny.score || (score === bestAny.score && v > bestAny.value)) {
+          bestAny = { value: v, score: score, line: line, kw: false };
+        }
+      }
+    }
+    if (best) { return best; }
+    return bestAny;
+  }
+  function rcCleanMerchant(s) {
+    var v = String(s || '').replace(/\s+/g, ' ').trim();
+    v = v.replace(/^[\[\](){}\-:：·*#]+\s*/, '').replace(/[\s\-:：·*#\[\](){}]+$/, '');
+    if (v.length > 40) { v = v.slice(0, 40); }
+    return v;
+  }
+  function rcFindMerchant(lines) {
+    var i, m;
+    var labelRe = /(?:상\s*호(?:명)?|가\s*맹\s*점(?:명)?|매\s*장(?:명)?|업\s*체(?:명)?|점\s*포(?:명)?|판\s*매\s*자|공\s*급\s*자)\s*[:：]?\s*(.+)$/;
+    for (i = 0; i < lines.length; i++) {
+      m = lines[i].match(labelRe);
+      if (!m) { continue; }
+      var val = String(m[1] || '');
+      val = val.split(/\s+(?=[가-힣A-Za-z]+\s*[:：])/)[0];
+      val = val.split(/\s{2,}/)[0];
+      val = rcCleanMerchant(val);
+      if (val && val.length >= 2 && !/^\d+$/.test(val) && !/^(번호|등록|자|명|없음)$/.test(val)) { return val; }
+    }
+    var limit = Math.min(lines.length, 6);
+    for (i = 0; i < limit; i++) {
+      var line = lines[i].replace(/\s+/g, ' ').trim();
+      if (line.length < 2 || line.length > 30) { continue; }
+      var compact = line.replace(/\s+/g, '');
+      if (RC_MERCHANT_SKIP.test(compact.replace(/[\[\](){}]/g, ''))) { continue; }
+      if (/[:：]/.test(line)) { continue; }
+      if (/^[\d\s,.\-\/()+*#]+$/.test(line)) { continue; }
+      if (/^\d{2,4}\s*[-.\/]/.test(line)) { continue; }
+      var digits = line.replace(/[^\d]/g, '');
+      if (digits.length >= 4 && digits.length * 2 >= compact.length) { continue; }
+      if (!/[가-힣A-Za-z]{2,}/.test(line)) { continue; }
+      if (/^(카드|승인|결제|영수증|금액|합계|총액|일시|날짜|시간|주소|전화|대표|사업자|매출|신한|삼성|국민|현대|롯데|하나|BC|우리|농협|기업|케이뱅크|토스뱅크|TEL|Tel)/.test(line)) { continue; }
+      var cleaned = rcCleanMerchant(line);
+      if (!cleaned || RC_MERCHANT_SKIP.test(cleaned.replace(/\s+/g, ''))) { continue; }
+      return cleaned;
+    }
+    return '';
+  }
+  function rcGuessCat(text) {
+    var t = String(text || '').replace(/\s+/g, '');
+    if (/통행료|하이패스|톨게이트|도로공사|한국도로|유료도로/.test(t)) { return 'toll'; }
+    if (/주차|파킹/.test(t)) { return 'parking'; }
+    if (/주유|휴게소|S-?OIL|에스오일|GS칼텍스|SK엔크린|SK가스|현대오일뱅크|오일뱅크|알뜰주유|충전소|리터|L당|휘발유|경유|등유|LPG/.test(t)) { return 'fuel'; }
+    if (/숙박|호텔|모텔|펜션|리조트|게스트하우스|여관|여인숙|숙소|콘도/.test(t)) { return 'lodging'; }
+    if (/식당|김밥|분식|국밥|백반|한식|중식|일식|양식|치킨|피자|버거|햄버거|커피|카페|베이커리|빵집|제과|디저트|음식|식대|뷔페|고기|갈비|삼겹|곰탕|탕|만두|초밥|스시|롯데리아|맥도날드|스타벅스|이디야|메가커피|빽다방|투썸|파리바게뜨|던킨|푸드|다이닝|레스토랑|주점|호프|포차|떡볶이|돈까스|카레|덮밥|국수/.test(t)) { return 'meal'; }
+    return '';
+  }
+  function rcParseReceiptText(raw) {
+    var text = String(raw || '').replace(/\r\n?/g, '\n');
+    var lines = text.split('\n').map(function (l) { return l.replace(/[ \t]+/g, ' ').trim(); }).filter(function (l) { return l.length > 0; });
+    var amt = rcFindAmount(lines);
+    var merchant = rcFindMerchant(lines);
+    return {
+      amount: amt ? amt.value : 0,
+      amountKw: amt ? !!amt.kw : false,
+      date: rcFindDate(text),
+      merchant: merchant,
+      category: rcGuessCat(text + ' ' + merchant)
+    };
+  }
+
   function rcAddItem() {
     var amt = Math.round(num($('#rcAmount').value));
     if (!(amt > 0)) { showToast('금액을 입력해 주세요'); return; }
@@ -4847,6 +5271,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       photos: rcPending.slice()
     });
     rcPending = [];
+    rcCatTouched = false;
     $('#rcAmount').value = '';
     $('#rcMemo').value = '';
     $('#rcPhotoInput').value = '';
@@ -5018,17 +5443,28 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
         var r = Math.floor(i / 4), c = i % 4;
         var x = pad + c * (cellW + 18);
         var ty = gridTop + r * (cellH + 18);
-        roundRectPath(ctx, x, ty, cellW, cellH - 26, 12);
-        ctx.fillStyle = '#EEF1F5'; ctx.fill();
+        var photoH = cellH - 26;
+        roundRectPath(ctx, x, ty, cellW, photoH, 12);
+        ctx.fillStyle = '#F8FAFC'; ctx.fill();
         var img = slot.dataUrl ? imgs[slot.dataUrl] : null;
-        if (img) { drawCoverImage(ctx, img, x, ty, cellW, cellH - 26, 12); }
-        else {
+        if (img) {
+          /* 영수증 사진도 잘림 없는 전체 맞춤(contain)으로 통일 */
+          var pb = drawContainImage(ctx, img, x, ty, cellW, photoH, 12);
+          if (pb.w < cellW - 2 || pb.h < photoH - 2) {
+            ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+            roundRectPath(ctx, pb.x + 1, pb.y + 1, Math.max(2, pb.w - 2), Math.max(2, pb.h - 2), 8);
+            ctx.stroke();
+          }
+        } else {
           ctx.fillStyle = '#8B95A1';
           ctx.font = '20px ' + PDF_FONT;
           ctx.textAlign = 'center';
-          ctx.fillText('이미지 없음', x + cellW / 2, ty + (cellH - 26) / 2 + 7);
+          ctx.fillText('이미지 없음', x + cellW / 2, ty + photoH / 2 + 7);
           ctx.textAlign = 'left';
         }
+        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+        roundRectPath(ctx, x + 1, ty + 1, cellW - 2, photoH - 2, 12);
+        ctx.stroke();
         ctx.fillStyle = '#4E5968';
         ctx.font = '19px ' + PDF_FONT;
         ctx.fillText('#' + (i + 1) + ' ' + slot.cat, x + 4, ty + cellH - 1);
@@ -5089,12 +5525,30 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (!files.length) { return; }
     var room = Math.max(0, 8 - rcPending.length);
     if (files.length > room) { showToast('사진은 한 번에 최대 8장까지 첨부할 수 있어요'); }
+    var hasOcr = !!rcOcrPlugin();
     readImageFiles(files, 640, room, function (res) {
-      res.forEach(function (p) { rcPending.push(p); });
-      input.value = '';
-      renderRcPending();
+      var accept = function () {
+        res.forEach(function (p) { rcPending.push(p); });
+        input.value = '';
+        renderRcPending();
+        if (hasOcr) {
+          rcOcrSync();
+          var auto = $('#rcOcrAuto');
+          if (auto && auto.checked) { rcOcrRun({ auto: true, silent: true }); }
+        }
+      };
+      if (!hasOcr || !res.length) { accept(); return; }
+      var remain = res.length;
+      res.forEach(function (p, i) {
+        fileToScaledDataUrl(files[Math.min(i, files.length - 1)], 1280, function (hiUrl) {
+          if (hiUrl) { p.ocrDataUrl = hiUrl; }
+          if (--remain === 0) { accept(); }
+        });
+      });
     });
   });
+  $('#rcOcrBtn').addEventListener('click', function () { rcOcrRun({ overwrite: true }); });
+  $('#rcCat').addEventListener('change', function () { rcCatTouched = true; });
   $('#rcImportBtn').addEventListener('click', rcImportLatest);
   $('#rcImportClear').addEventListener('click', function () {
     rcImported = null;
@@ -5177,6 +5631,18 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   $('#maskInput').addEventListener('input', maskUpdate);
   ['#maskOptRrn', '#maskOptPhone', '#maskOptEmail', '#maskOptAcct'].forEach(function (sel) {
     $(sel).addEventListener('change', maskUpdate);
+  });
+  var MASK_SAMPLE_TEXT = [
+    '2026학년도 현장체험학습 안내 가정통신문',
+    '· 담임교사 연락처: 010-1234-5678 (교무실 051-555-1234)',
+    '· 학부모 회신 이메일: parents.1-3@example.com',
+    '· 참가비 입금 계좌: 110-123-456789',
+    '· 학생: 김바다 (120101-3234567)'
+  ].join('\n');
+  $('#maskSampleBtn').addEventListener('click', function () {
+    $('#maskInput').value = MASK_SAMPLE_TEXT;
+    maskUpdate();
+    showToast('가정통신문 예시를 넣었습니다');
   });
   $('#maskRunBtn').addEventListener('click', function () {
     var res = maskUpdate();
@@ -5452,7 +5918,104 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 
   /* ---- 4. 현장 사진대지 ---- */
   var PS_MAX = 4;
+  var PS_CELL_W = 522, PS_CELL_H = 569;   /* A4 2×2 칸 비율(미리보기·편집 공용) */
+  var PS_AUTO_TOL = 0.15;                 /* 칸 비율과 이 안에 들어오면 자동 배율로 꽉 채움 */
   var psPhotos = [];
+  var psFitMode = 'contain';              /* 기본: 원본 비율 유지(안 잘림) */
+  var psAutoFit = false;
+  var psEditSlot = -1, psEditImg = null, psEditState = null, psEditToken = 0, psDrag = null;
+  function psDefaultEdit() { return { rot: 0, zoom: 1, ox: 0, oy: 0, bright: 0, auto: false }; }
+  function psCopyEdit(e) {
+    var d = psDefaultEdit();
+    if (!e) { return d; }
+    d.rot = ((Number(e.rot) || 0) % 360 + 360) % 360;
+    d.zoom = Math.max(1, Number(e.zoom) || 1);
+    d.ox = Number(e.ox) || 0; d.oy = Number(e.oy) || 0;
+    d.bright = clamp(Number(e.bright) || 0, -50, 50);
+    d.auto = !!e.auto;
+    return d;
+  }
+  function psEditIsDefault(e) {
+    var d = psCopyEdit(e);
+    return d.rot === 0 && Math.abs(d.zoom - 1) < 1e-6 && Math.abs(d.ox) < 1e-6 && Math.abs(d.oy) < 1e-6 && d.bright === 0 && !d.auto;
+  }
+  function psRotatedDims(img, rot) {
+    var iw = img.naturalWidth || img.width || 1;
+    var ih = img.naturalHeight || img.height || 1;
+    var swap = rot === 90 || rot === 270;
+    return { iw: iw, ih: ih, rw: swap ? ih : iw, rh: swap ? iw : ih };
+  }
+  /* 자동 배율: 사진(회전 후) 비율이 칸 비율과 비슷하면 여백 없이 꽉 채우고(cover), 많이 다르면 잘리지 않게 맞춤(contain) */
+  function psSmartMode(img, edit, cellW, cellH) {
+    var rot = psCopyEdit(edit).rot;
+    var d = psRotatedDims(img, rot);
+    var cellAR = cellW / cellH, ar = d.rw / d.rh;
+    return Math.abs(ar - cellAR) / cellAR <= PS_AUTO_TOL ? 'cover' : 'contain';
+  }
+  function psPhotoMode(img, edit, cellW, cellH) {
+    if (psFitMode === 'cover') { return 'cover'; }
+    if (psAutoFit || (edit && edit.auto)) { return psSmartMode(img, edit, cellW, cellH); }
+    return 'contain';
+  }
+  /* 회전·배율·이동·밝기 상태를 실제 칸 크기에 맞춰 계산 */
+  function psResolveEdit(img, edit, cellW, cellH, mode) {
+    var e = psCopyEdit(edit);
+    var d = psRotatedDims(img, e.rot);
+    var containS = Math.min(cellW / d.rw, cellH / d.rh);
+    var coverS = Math.max(cellW / d.rw, cellH / d.rh);
+    var useCover = mode === 'cover';
+    var fitS = useCover ? coverS : containS;
+    var scale = fitS * e.zoom;
+    var dw = d.rw * scale, dh = d.rh * scale;
+    var limX = (useCover ? Math.max(0, dw - cellW) / 2 : Math.max(0, dw - d.rw * containS) / 2) / cellW;
+    var limY = (useCover ? Math.max(0, dh - cellH) / 2 : Math.max(0, dh - d.rh * containS) / 2) / cellH;
+    var ox = clamp(e.ox, -limX, limX), oy = clamp(e.oy, -limY, limY);
+    return { rot: e.rot, zoom: e.zoom, bright: e.bright, auto: e.auto, ox: ox, oy: oy, iw: d.iw, ih: d.ih, rw: d.rw, rh: d.rh, scale: scale, dw: dw, dh: dh, mode: useCover ? 'cover' : 'contain' };
+  }
+  /* 편집 상태(회전·배율·이동·밝기)를 반영해 사진을 칸에 그림. 칸 밖으로 나간 부분은 둥근 클립으로 잘림 */
+  function psDrawEditedImage(ctx, img, x, y, w, h, r, radius) {
+    var cx = x + w / 2 + r.ox * w;
+    var cy = y + h / 2 + r.oy * h;
+    ctx.save();
+    roundRectPath(ctx, x, y, w, h, radius || 0);
+    ctx.clip();
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (r.rot) { ctx.rotate(r.rot * Math.PI / 180); }
+    if (r.bright && ctx.filter !== undefined) {
+      ctx.filter = 'brightness(' + (1 + r.bright / 100).toFixed(2) + ')';
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, -r.iw * r.scale / 2, -r.ih * r.scale / 2, r.iw * r.scale, r.ih * r.scale);
+    ctx.restore();
+    ctx.restore();
+    return { x: cx - r.dw / 2, y: cy - r.dh / 2, w: r.dw, h: r.dh };
+  }
+  /* 격자 칸 썸네일(편집 상태 반영) — A4 칸과 같은 비율(522×569)로 미리 렌더 */
+  function psRequestThumb(idx) {
+    var ph = psPhotos[idx];
+    if (!ph) { return; }
+    var seq = (ph._thumbSeq = (ph._thumbSeq || 0) + 1);
+    loadImageEl(ph.dataUrl, function (img) {
+      if (!img || seq !== ph._thumbSeq) { return; }
+      try {
+        var c = document.createElement('canvas');
+        c.width = PS_CELL_W; c.height = PS_CELL_H;
+        var cx = c.getContext('2d');
+        cx.fillStyle = '#F8FAFC'; cx.fillRect(0, 0, c.width, c.height);
+        var mode = psPhotoMode(img, ph.edit, c.width, c.height);
+        var r = psResolveEdit(img, ph.edit, c.width, c.height, mode);
+        psDrawEditedImage(cx, img, 0, 0, c.width, c.height, r, 0);
+        ph.thumbUrl = c.toDataURL('image/jpeg', 0.82);
+      } catch (e) { ph.thumbUrl = null; }
+      var el = document.querySelector('#psGrid .ps-img[data-psid="' + ph.id + '"]');
+      if (el && ph.thumbUrl) { el.src = ph.thumbUrl; }
+    });
+  }
+  function psRequestAllThumbs() {
+    for (var i = 0; i < psPhotos.length; i++) { psRequestThumb(i); }
+  }
   function renderPhotoGrid() {
     var grid = $('#psGrid');
     if (!grid) { return; }
@@ -5460,9 +6023,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     for (var i = 0; i < PS_MAX; i++) {
       var ph = psPhotos[i];
       if (ph) {
-        html += '<div class="ps-cell filled" data-slot="' + i + '">' +
-          '<img class="ps-img" src="' + ph.dataUrl + '" alt="현장 사진 ' + (i + 1) + '">' +
+        html += '<div class="ps-cell filled" data-slot="' + i + '" role="button" tabindex="0" aria-label="현장 사진 ' + (i + 1) + ' 편집">' +
+          '<img class="ps-img" data-psid="' + ph.id + '" data-slot="' + i + '" src="' + (ph.thumbUrl || ph.dataUrl) + '" alt="현장 사진 ' + (i + 1) + '">' +
           '<span class="ps-num">' + (i + 1) + '</span>' +
+          '<span class="ps-edit-tag">' + (psEditIsDefault(ph.edit) ? '편집' : '편집됨') + '</span>' +
           '<button type="button" class="ps-del" data-psdel="' + i + '" aria-label="사진 빼기">×</button>' +
         '</div>';
       } else {
@@ -5480,18 +6044,164 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (room <= 0) { showToast('사진은 최대 4장까지 첨부할 수 있어요'); input.value = ''; return; }
     if (files.length > room) { showToast('사진은 최대 4장까지 첨부할 수 있어요'); }
     readImageFiles(files, 1000, room, function (res) {
-      res.forEach(function (p) { if (psPhotos.length < PS_MAX) { psPhotos.push(p); } });
+      res.forEach(function (p) {
+        if (psPhotos.length < PS_MAX) {
+          psPhotos.push({ id: 'psp-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: p.name, dataUrl: p.dataUrl, edit: psDefaultEdit(), thumbUrl: null });
+        }
+      });
       input.value = '';
       renderPhotoGrid();
+      psRequestAllThumbs();
     });
   });
   $('#psGrid').addEventListener('click', function (e) {
-    var btn = e.target.closest ? e.target.closest('[data-psdel]') : null;
-    if (!btn) { return; }
-    psPhotos.splice(Number(btn.dataset.psdel), 1);
-    renderPhotoGrid();
-    showToast('사진을 뺐습니다');
+    var del = e.target.closest ? e.target.closest('[data-psdel]') : null;
+    if (del) {
+      psPhotos.splice(Number(del.dataset.psdel), 1);
+      renderPhotoGrid();
+      psRequestAllThumbs();
+      showToast('사진을 뺐습니다');
+      return;
+    }
+    var cell = e.target.closest ? e.target.closest('.ps-cell.filled') : null;
+    if (cell) { openPsEditor(Number(cell.dataset.slot)); }
   });
+  $('#psGrid').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') { return; }
+    var cell = e.target.closest ? e.target.closest('.ps-cell.filled') : null;
+    if (cell) { e.preventDefault(); openPsEditor(Number(cell.dataset.slot)); }
+  });
+  $$('#psFitSeg .seg-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      activateSeg($('#psFitSeg'), b);
+      psFitMode = b.dataset.psfit === 'cover' ? 'cover' : 'contain';
+      psRequestAllThumbs();
+    });
+  });
+  $('#psAutoFit').addEventListener('change', function () {
+    psAutoFit = !!this.checked;
+    psRequestAllThumbs();
+    showToast(psAutoFit ? '자동 배율: 비율이 비슷한 사진은 여백 없이 꽉 채웁니다' : '자동 배율을 껐습니다(맞춤 방식 유지)');
+  });
+
+  /* ---- 현장 사진대지: 사진 편집 시트(회전·배율·이동·밝기 — 100% 기기 내 Canvas) ---- */
+  function psZoomLabel(z) { return Math.round(z * 100) + '%'; }
+  function psBrightLabel(b) { return b > 0 ? '+' + b + '%' : (b < 0 ? b + '%' : '기본'); }
+  function psSyncEditControls() {
+    if (!psEditState) { return; }
+    if ($('#psEditZoom')) { $('#psEditZoom').value = String(Math.round(psEditState.zoom * 100)); }
+    if ($('#psEditZoomVal')) { $('#psEditZoomVal').textContent = psZoomLabel(psEditState.zoom); }
+    if ($('#psEditBright')) { $('#psEditBright').value = String(psEditState.bright); }
+    if ($('#psEditBrightVal')) { $('#psEditBrightVal').textContent = psBrightLabel(psEditState.bright); }
+  }
+  function psEditorRender() {
+    var cv = $('#psEditCanvas');
+    if (!cv || !psEditImg || !psEditState) { return; }
+    var W = cv.width, H = cv.height;
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#F8FAFC'; ctx.fillRect(0, 0, W, H);
+    var mode = psPhotoMode(psEditImg, psEditState, W, H);
+    var r = psResolveEdit(psEditImg, psEditState, W, H, mode);
+    psEditState.ox = r.ox; psEditState.oy = r.oy;
+    var box = psDrawEditedImage(ctx, psEditImg, 0, 0, W, H, r, 0);
+    if (box.w < W - 2 || box.h < H - 2) {
+      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 3;
+      ctx.strokeRect(Math.round(box.x) + 1.5, Math.round(box.y) + 1.5, Math.max(1, Math.round(box.w) - 3), Math.max(1, Math.round(box.h) - 3));
+    }
+  }
+  function openPsEditor(idx) {
+    var ph = psPhotos[idx];
+    if (!ph) { return; }
+    psEditSlot = idx;
+    psEditState = psCopyEdit(ph.edit);
+    psEditImg = null;
+    var token = (psEditToken += 1);
+    $('#psEditTitle').textContent = '사진 편집 #' + (idx + 1);
+    psSyncEditControls();
+    $('#psEditBackdrop').classList.add('open');
+    loadImageEl(ph.dataUrl, function (img) {
+      if (token !== psEditToken) { return; }
+      psEditImg = img;
+      psEditorRender();
+    });
+  }
+  function closePsEditor() {
+    $('#psEditBackdrop').classList.remove('open');
+    psDrag = null; psEditImg = null; psEditState = null; psEditSlot = -1;
+  }
+  $('#psEditCloseBtn').addEventListener('click', closePsEditor);
+  $('#psEditCancelBtn').addEventListener('click', closePsEditor);
+  $('#psEditBackdrop').addEventListener('click', function (e) { if (e.target === this) { closePsEditor(); } });
+  $('#psEditRotateBtn').addEventListener('click', function () {
+    if (!psEditState) { return; }
+    psEditState.rot = (psEditState.rot + 90) % 360;
+    psEditState.ox = 0; psEditState.oy = 0;
+    psEditorRender();
+    showToast('사진을 90° 회전했습니다 (' + psEditState.rot + '°)');
+  });
+  $('#psEditZoom').addEventListener('input', function () {
+    if (!psEditState) { return; }
+    psEditState.zoom = clamp(Number(this.value) / 100, 1, 4);
+    if ($('#psEditZoomVal')) { $('#psEditZoomVal').textContent = psZoomLabel(psEditState.zoom); }
+    psEditorRender();
+  });
+  $('#psEditBright').addEventListener('input', function () {
+    if (!psEditState) { return; }
+    psEditState.bright = clamp(Math.round(Number(this.value)), -50, 50);
+    if ($('#psEditBrightVal')) { $('#psEditBrightVal').textContent = psBrightLabel(psEditState.bright); }
+    psEditorRender();
+  });
+  $('#psEditAutoBtn').addEventListener('click', function () {
+    if (!psEditState || !psEditImg) { return; }
+    psEditState.auto = true;
+    psEditState.zoom = 1; psEditState.ox = 0; psEditState.oy = 0;
+    psSyncEditControls();
+    psEditorRender();
+    var mode = psPhotoMode(psEditImg, psEditState, PS_CELL_W, PS_CELL_H);
+    showToast(mode === 'cover' ? '자동 맞춤: 칸 비율과 비슷해 여백 없이 꽉 채웠습니다' : '자동 맞춤: 비율 차이가 커서 잘리지 않는 전체 맞춤으로 맞췄습니다');
+  });
+  $('#psEditResetBtn').addEventListener('click', function () {
+    if (!psEditState) { return; }
+    psEditState = psDefaultEdit();
+    psSyncEditControls();
+    psEditorRender();
+    showToast('사진을 원래대로(전체 맞춤) 되돌렸습니다');
+  });
+  $('#psEditApplyBtn').addEventListener('click', function () {
+    if (psEditSlot < 0 || !psPhotos[psEditSlot] || !psEditState) { closePsEditor(); return; }
+    var idx = psEditSlot;
+    psPhotos[idx].edit = psCopyEdit(psEditState);
+    psPhotos[idx].thumbUrl = null;
+    closePsEditor();
+    renderPhotoGrid();
+    psRequestThumb(idx);
+    showToast('사진 편집을 적용했습니다');
+  });
+  (function () {
+    var cv = $('#psEditCanvas');
+    if (!cv) { return; }
+    cv.addEventListener('pointerdown', function (e) {
+      if (!psEditImg || !psEditState) { return; }
+      psDrag = { x: e.clientX, y: e.clientY, ox: psEditState.ox, oy: psEditState.oy, id: e.pointerId };
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!psDrag || !psEditState) { return; }
+      var rect = cv.getBoundingClientRect();
+      if (!rect.width || !rect.height) { return; }
+      psEditState.ox = psDrag.ox + (e.clientX - psDrag.x) / rect.width;
+      psEditState.oy = psDrag.oy + (e.clientY - psDrag.y) / rect.height;
+      psEditorRender();
+    });
+    var endDrag = function () {
+      if (!psDrag) { return; }
+      try { cv.releasePointerCapture(psDrag.id); } catch (err) {}
+      psDrag = null;
+    };
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
+  })();
 
   function psStatementText() {
     var lines = [];
@@ -5541,20 +6251,33 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       var cy = y + r * (cellH + gap);
       var ph = psPhotos[i];
       var img = ph ? imgs[ph.dataUrl] : null;
-      ctx.save();
-      roundRectPath(ctx, x, cy, cellW, cellH, 18);
-      ctx.clip();
+      var vx = x, vy = cy;
       if (img) {
-        var iw = img.naturalWidth || img.width || 1;
-        var ih = img.naturalHeight || img.height || 1;
-        var scale = Math.max(cellW / iw, cellH / ih);
-        var dw = iw * scale, dh = ih * scale;
-        ctx.drawImage(img, x + (cellW - dw) / 2, cy + (cellH - dh) / 2, dw, dh);
+        /* 칸 배경은 연한 여백(#F8FAFC) — 맞춤(contain) 시 남는 곳을 깔끔하게 정돈 */
+        ctx.save();
+        roundRectPath(ctx, x, cy, cellW, cellH, 18);
+        ctx.fillStyle = '#F8FAFC'; ctx.fill();
+        ctx.restore();
+        /* 기본은 원본 비율 유지(contain, 1px도 안 잘림). 채우기(cover)·자동 배율·개별 편집 반영 */
+        var mode = psPhotoMode(img, ph.edit, cellW, cellH);
+        var re = psResolveEdit(img, ph.edit, cellW, cellH, mode);
+        var box = psDrawEditedImage(ctx, img, x, cy, cellW, cellH, re, 18);
+        vx = Math.max(x, box.x); vy = Math.max(cy, box.y);
+        /* 사진이 칸 안에 다 들어오면 사진 둘레에도 얇은 테두리 */
+        if (box.w < cellW - 2 || box.h < cellH - 2) {
+          ctx.save();
+          roundRectPath(ctx, x, cy, cellW, cellH, 18);
+          ctx.clip();
+          ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+          roundRectPath(ctx, box.x + 1, box.y + 1, Math.max(2, box.w - 2), Math.max(2, box.h - 2), 10);
+          ctx.stroke();
+          ctx.restore();
+        }
       } else {
-        ctx.fillStyle = '#F4F6F8';
-        ctx.fillRect(x, cy, cellW, cellH);
+        roundRectPath(ctx, x, cy, cellW, cellH, 18);
+        ctx.fillStyle = '#F4F6F8'; ctx.fill();
       }
-      ctx.restore();
+      /* 칸 둘레 얇은 테두리 */
       ctx.strokeStyle = img ? '#CBD5E1' : '#D6DCE3';
       ctx.lineWidth = 2;
       ctx.setLineDash(img ? [] : [10, 8]);
@@ -5562,12 +6285,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       ctx.stroke();
       ctx.setLineDash([]);
       if (img) {
-        roundRectPath(ctx, x + 16, cy + 16, 66, 40, 20);
-        ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.fill();
+        /* #1, #2 번호 배지 — 보이는 사진의 왼쪽 위 모서리에 깔끔하게 */
+        var bW = 66, bH = 40;
+        var bx = clamp(vx + 12, x + 8, x + cellW - bW - 8);
+        var by = clamp(vy + 12, cy + 8, cy + cellH - bH - 8);
+        roundRectPath(ctx, bx, by, bW, bH, 20);
+        ctx.fillStyle = 'rgba(15,23,42,0.78)'; ctx.fill();
         ctx.fillStyle = '#FFFFFF';
         ctx.font = 'bold 24px ' + PDF_FONT;
         ctx.textAlign = 'center';
-        ctx.fillText('#' + (i + 1), x + 49, cy + 44);
+        ctx.fillText('#' + (i + 1), bx + bW / 2, by + 28);
         ctx.textAlign = 'left';
       } else {
         ctx.fillStyle = '#8B95A1';
@@ -5614,6 +6341,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var today = todayStr();
     if ($('#rcTripDate') && !$('#rcTripDate').value) { $('#rcTripDate').value = today; }
     if ($('#psDate') && !$('#psDate').value) { $('#psDate').value = today; }
+    rcOcrSync();
     renderRcPending();
     renderReceiptList();
     renderPhotoGrid();
