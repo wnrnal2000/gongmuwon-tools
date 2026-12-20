@@ -921,12 +921,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .pdf-head h3{font-size:16px; font-weight:800; color:var(--ink); letter-spacing:-0.02em; margin:0;}
 .pdf-close{width:32px; height:32px; border-radius:50%; background:var(--field); color:var(--ink-2); font-size:18px; font-weight:700; display:grid; place-items:center; cursor:pointer;}
 .pdf-body{padding:14px 18px; overflow-y:auto; flex:1; background:#F4F6F9;}
-.pdf-preview-wrap{background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(15,23,42,0.06);}
+.pdf-preview-wrap{background:transparent; border:0; border-radius:0; overflow:visible; box-shadow:none; display:flex; flex-direction:column; gap:12px;}
+.pdf-page{position:relative; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(15,23,42,0.06);}
+.pdf-page-head{display:flex; align-items:center; justify-content:flex-end; padding:7px 12px; background:#F4F6F9; border-bottom:1px solid var(--line);}
+.pdf-page-badge{display:inline-block; background:#E8F3FF; color:#1B64DA; font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:999px; letter-spacing:-0.01em;}
 .pdf-preview-img{display:block; width:100%; height:auto;}
 .pdf-hint{font-size:11.5px; color:var(--muted); margin:10px 0 0; line-height:1.5; text-align:center;}
 .pdf-actions{padding:12px 18px 16px; border-top:1px solid var(--line); background:var(--card); display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .pdf-actions .btn{min-height:44px; font-size:13.5px; padding:10px 12px;}
 .pdf-actions .btn-full{grid-column:1 / -1;}
+.rc-summary-row{margin-top:9px;}
 @media print{
   @page{margin:14mm 12mm;}
   body{background:#fff !important;}
@@ -2044,6 +2048,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
             <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-rclayout="grid">2×2<small>4장</small></button>
           </div>
           <p class="rc-pdf-layout-hint" id="rcPdfLayoutHint">2×2 배열 · 한 페이지에 4장씩, 남는 사진은 다음 페이지로 이어집니다.</p>
+          <label class="ps-auto-row rc-summary-row" for="rcIncludeSummary">
+            <input id="rcIncludeSummary" type="checkbox" checked>
+            <span>첫 페이지에 영수증 집계표 포함<small>끄면 1페이지부터 집계표 없이 영수증 사진만 배열대로 크게 채웁니다</small></span>
+          </label>
         </div>
         <button type="button" class="btn btn-primary rc-pdf-btn" id="rcPdfBtn">정산서 PDF 만들기</button>
         <p class="hint-line">여비 계산 내역·영수증 목록·첨부 사진이 A4 정산서로 만들어집니다(사진이 많으면 배열에 맞춰 다음 페이지로 이어짐). 교구 구입·체험학습 정산에도 그대로 쓰세요.</p>
@@ -2200,8 +2208,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       <button type="button" class="pdf-close" id="pdfCloseBtn" aria-label="닫기">&times;</button>
     </div>
     <div class="pdf-body">
-      <div class="pdf-preview-wrap">
-        <img id="pdfPreviewImg" class="pdf-preview-img" alt="여비 산출 내역서 미리보기">
+      <div class="pdf-preview-wrap" id="pdfPreviewWrap">
+        <div class="pdf-page">
+          <img id="pdfPreviewImg" class="pdf-preview-img" alt="여비 산출 내역서 미리보기">
+        </div>
       </div>
       <p class="pdf-hint" id="pdfHint">이미지를 길게 눌러 사진첩에 저장하거나 아래 버튼으로 PDF·이미지를 내보낼 수 있습니다.</p>
     </div>
@@ -2457,16 +2467,105 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     return { dateStr: dateStr, fileDate: fileDate };
   }
 
+  /* ---- 네이티브 파일 내보내기 브리지 (APK v1.4 FileExport 플러그인 · 일반 웹/미니앱은 기존 폴백) ---- */
+  function fileExportPlugin() {
+    try {
+      var cap = window.Capacitor;
+      var plugin = cap && cap.Plugins && cap.Plugins.FileExport;
+      if (plugin && typeof plugin.saveFile === 'function') { return plugin; }
+    } catch (e) {}
+    return null;
+  }
+  function dataUrlFromBlob(blob) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var fr = new FileReader();
+        fr.onload = function () { resolve(String(fr.result || '')); };
+        fr.onerror = function () { reject(new Error('파일을 읽지 못했습니다')); };
+        fr.readAsDataURL(blob);
+      } catch (e) { reject(e); }
+    });
+  }
+  function mimeFromDataUrl(dataUrl, fallback) {
+    var m = /^data:([^;,]+)/.exec(String(dataUrl || ''));
+    return (m && m[1]) || fallback || 'application/octet-stream';
+  }
+  /* 공용 내보내기 함수: Capacitor FileExport가 있으면 네이티브 saveFile/shareFile/printPdf, 없으면 opts.fallback(웹 기존 방식). */
+  function exportBlobOrDataUrl(opts) {
+    opts = opts || {};
+    var action = opts.action || 'save';
+    var plugin = fileExportPlugin();
+    var filename = opts.filename || 'export.bin';
+    var mimeType = opts.mimeType || 'application/octet-stream';
+    var title = opts.title || filename;
+    var payload = opts.dataUrl != null ? opts.dataUrl : opts.blob;
+    var dataUrlPromise = function () {
+      if (typeof payload === 'string') { return Promise.resolve(payload); }
+      if (payload) { return dataUrlFromBlob(payload); }
+      return Promise.reject(new Error('내보낼 데이터가 없습니다'));
+    };
+    if (plugin) {
+      if (action === 'print' && typeof plugin.printPdf === 'function') {
+        return dataUrlPromise().then(function (dataUrl) {
+          return plugin.printPdf({ dataUrl: dataUrl, title: title });
+        });
+      }
+      if (action === 'share' && typeof plugin.shareFile === 'function') {
+        return dataUrlPromise().then(function (dataUrl) {
+          return plugin.shareFile({ dataUrl: dataUrl, filename: filename, mimeType: mimeFromDataUrl(dataUrl, mimeType), title: title });
+        });
+      }
+      if (action === 'save' && typeof plugin.saveFile === 'function') {
+        return dataUrlPromise().then(function (dataUrl) {
+          return plugin.saveFile({ dataUrl: dataUrl, filename: filename, mimeType: mimeFromDataUrl(dataUrl, mimeType) });
+        });
+      }
+    }
+    if (typeof opts.fallback === 'function') {
+      return Promise.resolve().then(function () { return opts.fallback(); });
+    }
+    return Promise.reject(new Error('지원하지 않는 환경입니다'));
+  }
+
   /* 공용 미리보기 모달(#pdfBackdrop) — 서류(PDF) 모드 / 사진(PNG) 모드 공용 */
   var PDF_HINT_DEFAULT = '이미지를 길게 눌러 사진첩에 저장하거나 아래 버튼으로 PDF·이미지를 내보낼 수 있습니다.';
   var PDF_HINT_PHOTO = '이미지를 길게 눌러 사진첩에 저장하거나 아래 버튼으로 PNG 저장·공유할 수 있습니다.';
 
-  /* 완성된 A4 캔버스를 공용 PDF 모달(#pdfBackdrop)로 띄웁니다. opts.extraCanvases가 있으면 다페이지 PDF로 묶습니다. */
+  /* 미리보기 영역(#pdfPreviewWrap)에 모든 페이지를 순서대로 렌더링 — 각 페이지에 'i / N 페이지' 뱃지(2페이지 이상). */
+  function renderPaperPreview(urls, title, pageCount) {
+    var wrap = $('#pdfPreviewWrap');
+    if (!wrap) { return; }
+    wrap.innerHTML = '';
+    for (var i = 0; i < urls.length; i++) {
+      var page = document.createElement('div');
+      page.className = 'pdf-page';
+      page.setAttribute('data-page', String(i + 1));
+      if (pageCount > 1) {
+        var head = document.createElement('div');
+        head.className = 'pdf-page-head';
+        var badge = document.createElement('span');
+        badge.className = 'pdf-page-badge';
+        badge.textContent = (i + 1) + ' / ' + urls.length + ' 페이지';
+        head.appendChild(badge);
+        page.appendChild(head);
+      }
+      var img = document.createElement('img');
+      img.className = 'pdf-preview-img';
+      if (i === 0) { img.id = 'pdfPreviewImg'; }
+      img.alt = (title || '문서') + ' ' + (i + 1) + '/' + urls.length + '페이지 미리보기';
+      img.src = urls[i];
+      page.appendChild(img);
+      wrap.appendChild(page);
+    }
+  }
+
+  /* 완성된 A4 캔버스를 공용 PDF 모달(#pdfBackdrop)로 띄웁니다. opts.extraCanvases가 있으면 다페이지 PDF로 묶고 모두 미리보기로 보여줍니다. */
   function openPaperModal(canvas, opts) {
     var p = nowDateParts();
     if (opts.printHtml != null) { $('#printSheet').innerHTML = opts.printHtml; }
     var canvases = [canvas].concat(opts.extraCanvases || []);
-    var pngUrl = canvas.toDataURL('image/png');
+    var previewUrls = canvases.map(function (cv) { return cv.toDataURL('image/png'); });
+    var pngUrl = previewUrls[0];
     var pageImgs = canvases.map(function (cv) {
       return { url: cv.toDataURL('image/jpeg', 0.92), w: cv.width, h: cv.height };
     });
@@ -2480,19 +2579,22 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       pngUrl: pngUrl,
       pdfBlob: pdfBlob,
       canvas: canvas,
+      canvases: canvases,
+      previewUrls: previewUrls,
       pageCount: canvases.length
     };
     $('#pdfSaveBtn').hidden = false;
     $('#pdfPrintBtn').hidden = false;
-    $('#pngSaveBtn').textContent = '이미지 저장';
+    $('#pdfPrintBtn').textContent = fileExportPlugin() ? '인쇄·PDF 저장' : '브라우저 인쇄';
+    $('#pngSaveBtn').textContent = canvases.length > 1 ? '이미지 저장 (' + canvases.length + '장)' : '이미지 저장';
     $('#pdfShareBtn').textContent = '공유하기';
     if ($('#pdfHint')) {
       $('#pdfHint').textContent = canvases.length > 1
-        ? ('PDF 저장·공유 시 전체 ' + canvases.length + '페이지가 포함됩니다(미리보기는 1페이지). ' + PDF_HINT_DEFAULT)
+        ? ('PDF 저장·공유 시 전체 ' + canvases.length + '페이지가 포함됩니다. 미리보기에서 아래로 내려 모든 페이지를 확인하세요. ' + PDF_HINT_DEFAULT)
         : PDF_HINT_DEFAULT;
     }
     $('#pdfModalTitle').textContent = opts.title;
-    $('#pdfPreviewImg').src = pngUrl;
+    renderPaperPreview(previewUrls, opts.title, canvases.length);
     $('#pdfBackdrop').classList.add('open');
   }
 
@@ -2512,7 +2614,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       fileBase: opts.fileBase || '가린사진',
       pngUrl: pngUrl,
       pdfBlob: null,
-      canvas: snap
+      canvas: snap,
+      canvases: [snap],
+      previewUrls: [pngUrl],
+      pageCount: 1
     };
     $('#pdfSaveBtn').hidden = true;
     $('#pdfPrintBtn').hidden = true;
@@ -2520,7 +2625,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     $('#pdfShareBtn').textContent = '공유하기';
     if ($('#pdfHint')) { $('#pdfHint').textContent = PDF_HINT_PHOTO; }
     $('#pdfModalTitle').textContent = currentPdfState.title;
-    $('#pdfPreviewImg').src = pngUrl;
+    renderPaperPreview([pngUrl], currentPdfState.title, 1);
     $('#pdfBackdrop').classList.add('open');
   }
 
@@ -2545,7 +2650,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   });
   $('#pdfSaveBtn').addEventListener('click', function () {
     if (!currentPdfState || !currentPdfState.pdfBlob) return;
-    triggerBlobDownload(currentPdfState.pdfBlob, (currentPdfState.fileBase || '여비산출내역서') + '_' + currentPdfState.fileDate + '.pdf');
+    var fname = (currentPdfState.fileBase || '여비산출내역서') + '_' + currentPdfState.fileDate + '.pdf';
+    if (fileExportPlugin()) {
+      exportBlobOrDataUrl({ action: 'save', blob: currentPdfState.pdfBlob, filename: fname, mimeType: 'application/pdf' }).then(function (res) {
+        showToast('PDF를 Downloads에 저장했습니다' + (res && res.displayName ? ' (' + res.displayName + ')' : ''));
+      }).catch(function (e) {
+        showToast('PDF 저장에 실패했습니다: ' + (e && e.message ? e.message : '알 수 없는 오류'));
+      });
+      return;
+    }
+    triggerBlobDownload(currentPdfState.pdfBlob, fname);
     showToast('PDF 파일 저장을 시작했습니다 (미리보기 길게 누르기·공유도 가능)');
   });
   $('#pngSaveBtn').addEventListener('click', function () {
@@ -2553,15 +2667,46 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var base = currentPdfState.fileBase || '여비산출내역서';
     var fdate = currentPdfState.fileDate;
     var isPhoto = currentPdfState.kind === 'photo';
-    currentPdfState.canvas.toBlob(function (blob) {
-      if (blob) triggerBlobDownload(blob, base + '_' + fdate + '.png');
-      showToast(isPhoto ? '가린 사진 저장을 시작했습니다' : '산출서 이미지 저장을 시작했습니다');
-    }, 'image/png');
+    var canvases = (currentPdfState.canvases && currentPdfState.canvases.length) ? currentPdfState.canvases : [currentPdfState.canvas];
+    var total = canvases.length;
+    var nameFor = function (idx) { return base + '_' + fdate + (total > 1 ? '_' + (idx + 1) : '') + '.png'; };
+    if (fileExportPlugin()) {
+      var chain = Promise.resolve();
+      canvases.forEach(function (cv, idx) {
+        chain = chain.then(function () {
+          return exportBlobOrDataUrl({ action: 'save', dataUrl: cv.toDataURL('image/png'), filename: nameFor(idx), mimeType: 'image/png' });
+        });
+      });
+      chain.then(function () {
+        showToast(isPhoto ? '가린 사진을 사진첩(Pictures/공무원실무도구함)에 저장했습니다'
+          : (total > 1 ? '이미지 ' + total + '장을 사진첩(Pictures/공무원실무도구함)에 저장했습니다' : '이미지를 사진첩(Pictures/공무원실무도구함)에 저장했습니다'));
+      }).catch(function (e) {
+        showToast('이미지 저장에 실패했습니다: ' + (e && e.message ? e.message : '알 수 없는 오류'));
+      });
+      return;
+    }
+    canvases.forEach(function (cv, idx) {
+      var run = function () {
+        cv.toBlob(function (blob) {
+          if (blob) triggerBlobDownload(blob, nameFor(idx));
+          if (idx === 0) {
+            showToast(isPhoto ? '가린 사진 저장을 시작했습니다' : (total > 1 ? '이미지 ' + total + '장 저장을 시작했습니다' : '산출서 이미지 저장을 시작했습니다'));
+          }
+        }, 'image/png');
+      };
+      if (idx === 0) { run(); } else { setTimeout(run, idx * 180); }
+    });
   });
   $('#pdfShareBtn').addEventListener('click', function () {
     if (!currentPdfState) return;
     if (currentPdfState.kind === 'photo') {
       var pname = (currentPdfState.fileBase || '가린사진') + '_' + currentPdfState.fileDate + '.png';
+      if (fileExportPlugin()) {
+        exportBlobOrDataUrl({ action: 'share', dataUrl: currentPdfState.pngUrl || currentPdfState.canvas.toDataURL('image/png'), filename: pname, mimeType: 'image/png', title: currentPdfState.title }).catch(function (e) {
+          showToast('공유 시트를 열지 못했습니다: ' + (e && e.message ? e.message : '알 수 없는 오류'));
+        });
+        return;
+      }
       var sharePng = function (blob) {
         if (!blob) { showToast('공유할 이미지를 만들지 못했습니다. PNG 저장을 이용해 주세요'); return; }
         if (navigator.share) {
@@ -2582,6 +2727,12 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       return;
     }
     var fname = (currentPdfState.fileBase || '여비산출내역서') + '_' + currentPdfState.fileDate + '.pdf';
+    if (fileExportPlugin()) {
+      exportBlobOrDataUrl({ action: 'share', blob: currentPdfState.pdfBlob, filename: fname, mimeType: 'application/pdf', title: currentPdfState.title }).catch(function (e) {
+        showToast('공유 시트를 열지 못했습니다: ' + (e && e.message ? e.message : '알 수 없는 오류'));
+      });
+      return;
+    }
     if (navigator.share) {
       try {
         var file = new File([currentPdfState.pdfBlob], fname, { type: 'application/pdf' });
@@ -2596,6 +2747,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     showToast('공유 기능이 지원되지 않는 환경입니다. PDF 저장 또는 이미지 길게 누르기를 이용해 주세요');
   });
   $('#pdfPrintBtn').addEventListener('click', function () {
+    if (fileExportPlugin() && currentPdfState && currentPdfState.pdfBlob && typeof fileExportPlugin().printPdf === 'function') {
+      var pname = (currentPdfState.fileBase || '여비산출내역서') + '_' + currentPdfState.fileDate + '.pdf';
+      $('#pdfBackdrop').classList.remove('open');
+      exportBlobOrDataUrl({ action: 'print', blob: currentPdfState.pdfBlob, filename: pname, mimeType: 'application/pdf', title: currentPdfState.title }).then(function () {
+        showToast('인쇄 미리보기를 열었습니다. PDF로 저장하거나 프린터로 인쇄할 수 있습니다');
+      }).catch(function (e) {
+        showToast('인쇄를 열지 못했습니다: ' + (e && e.message ? e.message : '알 수 없는 오류'));
+      });
+      return;
+    }
     $('#pdfBackdrop').classList.remove('open');
     setTimeout(function () { window.print(); }, 80);
   });
@@ -5409,6 +5570,60 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (v && v.length >= 2 && !/^\d+$/.test(v) && !/^(번호|등록|자|명|없음)$/.test(v)) { return v; }
     return '';
   }
+  /* v1.4: 대표 브랜드·가맹점 키워드 정리 — 첫 1~4줄 안에 브랜드가 보이면 뒤에 뭉개져 붙은 외계어
+     (예: 'TRADERs 그06550킨on 50')를 쳐내고 깜끔한 대표 상호명('트레이더스')으로 정리한다.
+     뒤에 깜끔한 한글 지점명('강남점' 등)만 붙어 있으면 그대로 살려 둔다. */
+  var RC_BRAND_ALIASES = [
+    { name: '투썸플레이스', re: /투썸플레이스|투썸|TWOSOME/i },
+    { name: '스타벅스', re: /스타벅스|STARBUCKS/i },
+    { name: '메가커피', re: /메가커피|MEGA\s*COFFEE|MGC\s*커피/i },
+    { name: '컴포즈커피', re: /컴포즈커피|컴포즈|COMPOSE/i },
+    { name: '올리브영', re: /올리브영|OLIVE\s*YOUNG/i },
+    { name: '롯데마트', re: /롯데마트|LOTTE\s*MART/i },
+    { name: '홈플러스', re: /홈플러스|HOMEPLUS/i },
+    { name: '코스트코', re: /코스트코|COSTCO/i },
+    { name: '이마트24', re: /이마트24|EMART\s*24/i },
+    { name: '이마트', re: /이마트|EMART/i },
+    { name: '트레이더스', re: /트레이더스|TRADER[S5]?/i },
+    { name: '다이소', re: /다이소|DAISO/i },
+    { name: '세븐일레븐', re: /세븐일레븐|7\s*-?\s*ELEVEN/i },
+    { name: '유니클로', re: /유니클로|UNIQLO/i },
+    { name: '코레일', re: /코레일|한국철도|KORAIL/i },
+    { name: '하이패스', re: /하이패스|HI\s*PASS/i },
+    { name: '카카오T', re: /카카오\s*T|카카오택시|KAKAO\s*T/i },
+    { name: 'SRT', re: /(?:^|[^A-Za-z])SRT(?=$|[^A-Za-z])/i },
+    { name: 'GS25', re: /GS\s*25/i },
+    { name: 'CU', re: /(?:^|[^A-Za-z])CU(?=$|[^A-Za-z])/i }
+  ];
+  function rcBrandClean(line) {
+    var raw = String(line || '').trim();
+    if (!raw) { return ''; }
+    var compact = raw.replace(/\s+/g, '');
+    for (var i = 0; i < RC_BRAND_ALIASES.length; i++) {
+      var b = RC_BRAND_ALIASES[i];
+      var m = b.re.exec(compact);
+      if (!m) { continue; }
+      var endCompact = m.index + m[0].length;
+      var seen = 0, cut = raw.length;
+      for (var j = 0; j < raw.length; j++) {
+        if (/\s/.test(raw.charAt(j))) { continue; }
+        seen++;
+        if (seen >= endCompact) { cut = j + 1; break; }
+      }
+      var rest = raw.slice(cut).replace(/[\[\](){}·*#,:：]+/g, ' ').trim();
+      var branch = [];
+      if (rest) {
+        var toks = rest.split(/\s+/);
+        for (var k = 0; k < toks.length; k++) {
+          var tk = toks[k];
+          // 지점명으로 볼 수 있는 깜끔한 한글 토큰만 유지 (숫자·영문·기호가 섞인 외계어는 버림)
+          if (/^[가-힣]{2,8}$/.test(tk)) { branch.push(tk); } else { break; }
+        }
+      }
+      return branch.length ? (b.name + ' ' + branch.join(' ')) : b.name;
+    }
+    return '';
+  }
   function rcFindMerchant(lines, dbg) {
     var i, m;
     // (1) '라벨 : 값' 줄 — 라벨 유사 매칭 포함 (예: 가맹점멍 → 가맹점명)
@@ -5419,7 +5634,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       if (!lab) { continue; }
       var rawVal = String(cm[2] || '').split(/\s+(?=[가-힣A-Za-z]+\s*[:：])/)[0].split(/\s{2,}/)[0];
       var v0 = rcMerchantValueOk(rawVal);
-      if (v0) { return v0; }
+      if (v0) { return rcBrandClean(v0) || v0; }
     }
     var labelRe = /(?:상\s*호(?:명)?|가\s*맹\s*점(?:명)?|매\s*장(?:명)?|업\s*체(?:명)?|점\s*포(?:명)?|판\s*매\s*자|공\s*급\s*자)\s*[:：]?\s*(.+)$/;
     for (i = 0; i < lines.length; i++) {
@@ -5429,7 +5644,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       val = val.split(/\s+(?=[가-힣A-Za-z]+\s*[:：])/)[0];
       val = val.split(/\s{2,}/)[0];
       val = rcCleanMerchant(val);
-      if (val && val.length >= 2 && !/^\d+$/.test(val) && !/^(번호|등록|자|명|없음)$/.test(val)) { return val; }
+      if (val && val.length >= 2 && !/^\d+$/.test(val) && !/^(번호|등록|자|명|없음)$/.test(val)) { return rcBrandClean(val) || val; }
+    }
+    // (2-B) v1.4: 첫 1~4줄 안의 대표 브랜드·가맹점 키워드 — 뒤에 뭉개져 붙은 외계어를 쳐내고 대표 상호명으로
+    var brandLimit = Math.min(lines.length, 4);
+    for (i = 0; i < brandLimit; i++) {
+      var bClean = rcBrandClean(lines[i]);
+      if (bClean) { return bClean; }
     }
     var limit = Math.min(lines.length, 6);
     for (i = 0; i < limit; i++) {
@@ -5939,7 +6160,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       ctx.fillText('#' + (startNo + i) + ' ' + slot.cat, x + 4, ty + cellH - 2);
     });
   }
-  /* 사진이 한 페이지에 다 안 들어가면 다음 A4 페이지로 이어지는 계속 페이지 */
+  /* 사진 전용 페이지(2페이지 이후 · 또는 '집계표 미포함' 선택 시 1페이지부터) — 헤더·집계표 없이
+     한 줄 페이지 헤더('첨부 영수증 사진 · 2/2')만 두고 사진을 크게 채운다. */
   function renderReceiptPhotoPage(imgs, cfg, slots, startNo, totalCount, pageNo, pageCount) {
     var W = 1240, H = 1754, pad = 88, innerW = W - pad * 2;
     var canvas = document.createElement('canvas');
@@ -5947,20 +6169,43 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var ctx = canvas.getContext('2d');
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
     var p = nowDateParts();
-    var y = drawDocHeader(ctx, '출장 영수증·정산서', '공무원 출장 정산 첨부  ·  첨부 영수증 사진 (계속)  ·  작성일 ' + p.dateStr, W, pad);
-    var gridTop = y + 46;
-    var footTop = H - 150;
-    var availH = Math.max(120, footTop - gridTop - 6);
+    var top = 64;
     ctx.fillStyle = '#191F28';
-    ctx.font = 'bold 26px ' + PDF_FONT;
-    ctx.fillText('첨부 영수증 사진 (' + totalCount + '장 · ' + cfg.label + ' · ' + pageNo + '/' + pageCount + ')', pad, y + 22);
-    rcDrawPhotoGrid(ctx, imgs, cfg, slots, pad, innerW, gridTop, availH, startNo);
+    ctx.font = 'bold 30px ' + PDF_FONT;
+    ctx.fillText('첨부 영수증 사진 · ' + pageNo + '/' + pageCount, pad, top + 20);
+    ctx.fillStyle = '#6B7684';
+    ctx.font = '22px ' + PDF_FONT;
+    ctx.textAlign = 'right';
+    ctx.fillText(totalCount + '장 · ' + cfg.label + ' · ' + p.dateStr, W - pad, top + 19);
+    ctx.textAlign = 'left';
+    ctx.strokeStyle = '#E5E8EB';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad, top + 38);
+    ctx.lineTo(W - pad, top + 38);
+    ctx.stroke();
+    var gridTop = top + 38 + 20;
+    var footTop = H - 110;
+    var availH = Math.max(120, footTop - gridTop - 8);
+    if (slots && slots.length) {
+      rcDrawPhotoGrid(ctx, imgs, cfg, slots, pad, innerW, gridTop, availH, startNo);
+    } else {
+      ctx.fillStyle = '#8B95A1';
+      ctx.font = '26px ' + PDF_FONT;
+      ctx.textAlign = 'center';
+      ctx.fillText('첨부한 영수증 사진이 없습니다', W / 2, gridTop + 80);
+      ctx.textAlign = 'left';
+    }
     drawDocFooter(ctx, W, H, pad, '본 정산서는 참고용이며 실제 정산은 소속 기관 기준에 따릅니다.  ·  ' + pageNo + '/' + pageCount);
     return canvas;
   }
+  /* v1.4: 첫 페이지 집계표 포함 여부(#rcIncludeSummary, 기본 ON) */
+  function rcIncludeSummary() {
+    var el = $('#rcIncludeSummary');
+    return el ? !!el.checked : true;
+  }
   function renderReceiptCanvases(imgs) {
     var cfg = rcPdfLayoutCfg();
-    var pages = [renderReceiptCanvas(imgs)];
     var slots = [];
     rcItems.forEach(function (it) {
       it.photos.forEach(function (ph) { slots.push({ dataUrl: ph.dataUrl, cat: RC_CATS[it.cat] || '기타' }); });
@@ -5968,11 +6213,28 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var perPage = cfg.cols * cfg.rows;
     var total = slots.length;
     var pageCount = total ? Math.ceil(total / perPage) : 1;
-    for (var pg = 1; pg < pageCount; pg++) {
-      var start = pg * perPage;
-      pages.push(renderReceiptPhotoPage(imgs, cfg, slots.slice(start, start + perPage), start + 1, total, pg + 1, pageCount));
+    var pages = [];
+    if (rcIncludeSummary()) {
+      /* 1페이지: 헤더 + 출장 정보 + 영수증 내역 집계표 + 사진(첫 perPage장), 2페이지부터: 사진 전용 */
+      pages.push(renderReceiptCanvas(imgs));
+      for (var pg = 1; pg < pageCount; pg++) {
+        var start = pg * perPage;
+        pages.push(renderReceiptPhotoPage(imgs, cfg, slots.slice(start, start + perPage), start + 1, total, pg + 1, pageCount));
+      }
+      return pages;
+    }
+    /* 집계표 미포함: 1페이지부터 사진 전용(선택한 1×1 / 2×1 / 2×2 배열대로 크게 배치) */
+    for (var p2 = 0; p2 < pageCount; p2++) {
+      var s2 = p2 * perPage;
+      pages.push(renderReceiptPhotoPage(imgs, cfg, slots.slice(s2, s2 + perPage), s2 + 1, total, p2 + 1, pageCount));
     }
     return pages;
+  }
+  function rcSummaryToggleHint() {
+    var el = $('#rcIncludeSummary');
+    if (!el) { return; }
+    var box = el.closest ? el.closest('.rc-pdf-layout-box') : null;
+    if (box) { box.setAttribute('data-include-summary', el.checked ? 'true' : 'false'); }
   }
   function rcBuildPdf() {
     if (!rcItems.length) { showToast('영수증 항목을 1개 이상 추가해 주세요'); return; }
@@ -6083,6 +6345,12 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   $$('#rcPdfLayoutSeg .seg-btn').forEach(function (b) {
     b.addEventListener('click', function () { rcSetPdfLayout(b.getAttribute('data-rclayout')); });
   });
+  if ($('#rcIncludeSummary')) {
+    $('#rcIncludeSummary').addEventListener('change', function () {
+      rcSummaryToggleHint();
+      showToast(this.checked ? '첫 페이지에 영수증 집계표를 포함합니다' : '집계표 없이 영수증 사진만 크게 배치합니다');
+    });
+  }
 
   /* ---- 3. 개인정보 가림 ---- */
   function repeatChar(ch, n) {
@@ -6405,6 +6673,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var fileBase = '가린사진';
     var fname = fileBase + '_' + p.fileDate + '.png';
     openPhotoModal(canvas, { title: '가린 사진 미리보기', fileBase: fileBase, fileDate: p.fileDate });
+    if (fileExportPlugin()) {
+      exportBlobOrDataUrl({ action: 'save', dataUrl: canvas.toDataURL('image/png'), filename: fname, mimeType: 'image/png' }).then(function () {
+        showToast('가린 사진을 사진첩(Pictures/공무원실무도구함)에 저장했습니다');
+      }).catch(function (e) {
+        showToast('가린 사진 저장에 실패했습니다: ' + (e && e.message ? e.message : '알 수 없는 오류'));
+      });
+      return;
+    }
     var finish = function (blob) {
       if (!blob) { showToast('미리보기 이미지를 길게 눌러 사진첩에 저장해 주세요'); return; }
       try { triggerBlobDownload(blob, fname); } catch (e) {}
@@ -6871,6 +7147,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if ($('#rcTripDate') && !$('#rcTripDate').value) { $('#rcTripDate').value = today; }
     if ($('#psDate') && !$('#psDate').value) { $('#psDate').value = today; }
     rcOcrSync();
+    rcSummaryToggleHint();
     renderRcPending();
     renderReceiptList();
     renderPhotoGrid();

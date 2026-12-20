@@ -3,6 +3,8 @@
 
     <!-- 사진 촬영: WebView <input type="file" accept="image/*" capture="environment">가 시스템 카메라를 호출 -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- v1.4 파일 저장: API 28 이하에서만 공용 다운로드 폴더에 쓰기 위해 사용 (API 29+는 MediaStore) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <queries>

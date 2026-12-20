@@ -36,6 +36,22 @@ Google ML Kit 한국어 텍스트 인식 번들 모델(`com.google.mlkit:text-re
 - `#receiptView`의 `영수증 PDF 사진 배열` 세그먼트(`#rcPdfLayoutSeg`)에서 `1장 크게 (1×1)` · `2장 나란히 (2×1)` · `2×2 (4장, 기본)`을 고릅니다.
   선택한 배열(cols×rows)에 맞춰 영수증 사진을 잘림 없는 `contain` 비율로 배치하고, 한 페이지에 다 안 들어가면 다음 A4 페이지로 이어지는 다페이지 PDF(`buildPdfBlobFromJpegs`)로 저장·공유합니다.
 
+## 네이티브 파일 저장·공유·인쇄 (v1.4)
+
+Capacitor Android WebView에서는 웹용 `<a download="blob:...">`, `navigator.share({ files })`, `window.print()`가 동작하지 않아,
+`FileExportPlugin`(`@CapacitorPlugin(name = "FileExport")`, `MainActivity`에 등록)이 PDF·PNG 내보내기를 네이티브로 처리합니다.
+
+- `saveFile({ dataUrl | base64, filename, mimeType })` → `{ ok, displayName, uri }`
+  - API 29+: `MediaStore.Downloads`(PDF 등) / `MediaStore.Images.Media`(PNG·JPG, `Pictures/공무원실무도구함`)
+  - API 28 이하: `Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS)` (`WRITE_EXTERNAL_STORAGE`, maxSdkVersion 28)
+- `shareFile({ dataUrl, filename, mimeType, title })`: `cacheDir/shared_exports/` 임시 파일 + `FileProvider`(`.fileprovider`, `res/xml/file_paths.xml`) URI로 `ACTION_SEND` chooser
+- `printPdf({ dataUrl, title })`: `PrintManager` + 커스텀 `PrintDocumentAdapter`로 다페이지 PDF를 시스템 인쇄 스풀러에 전달(다페이지 인쇄·PDF 저장), `printImage`도 제공
+- JS(`www/index.html`) 공용 함수 `exportBlobOrDataUrl`/`fileExportPlugin`: `#pdfBackdrop` 모달의 `PDF 저장`·`이미지 저장`(전 페이지 PNG)·`공유하기`·`인쇄`와 가린 사진 저장(`pmSave`)이 네이티브 브리지를 타고, 일반 웹/미니앱에서는 기존 blob 다운로드·`navigator.share`·`window.print()` 폴백을 탑니다.
+- 모달 미리보기(`#pdfPreviewWrap`)는 모든 페이지를 순서대로 스크롤해 보여주며 2페이지 이상이면 각 페이지에 `i / N 페이지` 뱃지를 표시합니다.
+- 영수증 정산서 v1.4: 2페이지부터는 집계표·헤더 없이 한 줄 페이지 헤더(`첨부 영수증 사진 · 2/2`) + 사진만 크게. `#receiptView`의 `첫 페이지에 영수증 집계표 포함`(`#rcIncludeSummary`, 기본 체크)을 끄면 1페이지부터 집계표 없이 사진만 배열대로 배치합니다.
+- 대표 상호명 OCR 후처리: 첫 1~4줄 안에 `TRADERs/트레이더스`, `이마트`, `코스트코`, `롯데마트`, `홈플러스`, `스타벅스`, `투썸플레이스`, `메가커피`, `컴포즈`, `다이소`, `올리브영`, `GS25`, `CU`, `세븐일레븐`, `코레일/한국철도`, `SRT`, `카카오T`, `하이패스`, `유니클로` 등이 보이면 뒤에 뭉개져 붙은 외계어를 쳐내고 대표 상호명으로 정리합니다(예: `TRADERs 그06550킨on 50` → `트레이더스`).
+- 버전: v1.4 (`versionCode 5`)
+
 ## 카메라 촬영 (v1.2)
 
 영수증 PDF · 개인정보 가림(사진) · 현장 사진대지 화면에 `📷 카메라 촬영` 버튼(`<input type="file" accept="image/*" capture="environment">`)을 추가해
@@ -46,6 +62,9 @@ Android WebView가 시스템 카메라를 호출하도록 `android/app/src/main/
 
 - `native/android/app/src/main/java/com/tipdam/gongmuwontools/ReceiptOcrPlugin.java` → `android/app/src/main/java/com/tipdam/gongmuwontools/`
   - JS 브리지: `Capacitor.Plugins.ReceiptOcr.recognize({ dataUrl })` → `{ text }`
-- `native/android/app/src/main/java/com/tipdam/gongmuwontools/MainActivity.java` → `android/app/src/main/java/com/tipdam/gongmuwontools/`
-- `native/android/app/src/main/AndroidManifest.xml` → `android/app/src/main/AndroidManifest.xml` (`CAMERA` 권한·`IMAGE_CAPTURE` `<queries>`)
-- `native/android/app/build.gradle` → `android/app/build.gradle` (`versionCode 4` / `versionName "1.3"`, ML Kit 의존성 추가)
+- `native/android/app/src/main/java/com/tipdam/gongmuwontools/FileExportPlugin.java` → `android/app/src/main/java/com/tipdam/gongmuwontools/`
+  - JS 브리지: `Capacitor.Plugins.FileExport.saveFile/shareFile/printPdf/printImage`
+- `native/android/app/src/main/java/com/tipdam/gongmuwontools/MainActivity.java` → `android/app/src/main/java/com/tipdam/gongmuwontools/` (`ReceiptOcrPlugin`·`FileExportPlugin` 등록)
+- `native/android/app/src/main/AndroidManifest.xml` → `android/app/src/main/AndroidManifest.xml` (`CAMERA` 권한·`IMAGE_CAPTURE` `<queries>`, `WRITE_EXTERNAL_STORAGE` maxSdkVersion 28, `FileProvider`)
+- `native/android/app/src/main/res/xml/file_paths.xml` → `android/app/src/main/res/xml/file_paths.xml` (`cache-path` 포함)
+- `native/android/app/build.gradle` → `android/app/build.gradle` (`versionCode 5` / `versionName "1.4"`, ML Kit 의존성 추가)
