@@ -15,7 +15,7 @@ Capacitor Android 프로젝트를 생성하고 아이콘을 적용한 뒤 `./gra
 
 > 참고: 현재 커밋에는 `.github/workflows/build-apk.yml` 파일이 포함되어 있지 않습니다(workflow 쓰기 권한이 있는 계정/토큰으로 추가 필요).
 
-## 온디바이스 영수증 OCR (v1.1~v1.2)
+## 온디바이스 영수증 OCR (v1.1~v1.3)
 
 영수증 PDF 도구에서 영수증 사진의 글자를 기기 안에서 읽어 금액·날짜·상호·항목을 자동으로 채웁니다.
 Google ML Kit 한국어 텍스트 인식 번들 모델(`com.google.mlkit:text-recognition-korean:16.0.1`)을 사용하며
@@ -23,6 +23,18 @@ Google ML Kit 한국어 텍스트 인식 번들 모델(`com.google.mlkit:text-re
 
 - v1.2 OCR 정확도 개선: OCR용 이미지를 최대 1800px·대비 보정(`contrast(1.25) brightness(1.04) grayscale(0.6)`) JPEG 0.92로 전송,
   `합게/함계→합계`, `금엑→금액`, 숫자 문맥 `O/o→0`, `l/I→1` 정규화, 괄호 우편번호 `(48746)`·주소 줄 숫자·전화/FAX·사업자번호·카드번호 마스킹 숫자를 금액 후보에서 제외
+- v1.3 OCR 디버깅·정확도 개선:
+  - OCR 전처리: 과한 필터를 걷어내고 원본 컬러 그대로 최대 변 2048px·JPEG 품질 0.94로 생성, 인식 후에도 고해상도 OCR 원본(`ocrDataUrl`)을 유지해 `🔍 영수증 자동 인식`을 다시 눌러도 640px 썸네일이 아닌 2048px 원본으로 재인식
+  - 네이티브 줄 정렬: `ReceiptOcrPlugin.extractText`가 `TextBlock` 순서 대신 모든 `Text.Line`을 `boundingBox` 세로 중심(`centerY`)으로 정렬하고, 같은 가로줄(세로 거리 ≤ 줄 높이의 0.55배)의 왼쪽 열·오른쪽 열 라인을 `left` 순으로 공백 연결해 한 줄로 병합. `TextRecognizer`는 플러그인 필드로 지연 생성·재사용
+  - 파서 디버그 로그: `rcParseReceiptText`가 원문 줄 수, 찾은 날짜, 제외된 주소/우편번호/전화/카드/사업자번호 줄, 금액 후보 상위 5개(점수·이유), 최종 선택 상호·항목을 `debugLog`로 생성하고 `#rcOcrResult`의 `details.rc-ocr-raw` 안에 표시
+  - `📋 원문·로그 복사` 버튼: `navigator.clipboard`가 막힌 WebView에서는 선택 가능한 텍스트 영역(`#rcOcrCopyArea`)을 펼쳐 보여 주는 폴백 제공
+  - 오타 보정 사전: `합게/함계/함께→합계`, `금엑/급액/글액→금액`, `총엑/송액/층액→총액`, `승인금엑/승인급액/숭인금액→승인금액`, `결제금엑/결제급액/결재금액→결제금액`, `부과세/부기세→부가세`, `공급가엑→공급가액`, `가맹점멍→가맹점명`, `사업자변호→사업자번호` 등 정확 사전 + 2~5글자 핵심 라벨 자모 유사도(한 글자 오타) 매칭은 금액 점수·라벨·업종 판별용 사본에만 적용해 실제 상호·본문은 덮어쓰지 않음. 적용된 보정은 디버그 로그에 표시
+
+## 영수증 항목 순서·PDF 사진 배열 (v1.3)
+
+- 영수증 목록(`#rcList`)의 각 항목에 `▲`/`▼` 순서 이동 버튼을 추가해 항목과 첨부 사진 순서를 위/아래로 바꿀 수 있습니다(첫 항목 `▲`·마지막 항목 `▼`는 비활성).
+- `#receiptView`의 `영수증 PDF 사진 배열` 세그먼트(`#rcPdfLayoutSeg`)에서 `1장 크게 (1×1)` · `2장 나란히 (2×1)` · `2×2 (4장, 기본)`을 고릅니다.
+  선택한 배열(cols×rows)에 맞춰 영수증 사진을 잘림 없는 `contain` 비율로 배치하고, 한 페이지에 다 안 들어가면 다음 A4 페이지로 이어지는 다페이지 PDF(`buildPdfBlobFromJpegs`)로 저장·공유합니다.
 
 ## 카메라 촬영 (v1.2)
 
@@ -36,4 +48,4 @@ Android WebView가 시스템 카메라를 호출하도록 `android/app/src/main/
   - JS 브리지: `Capacitor.Plugins.ReceiptOcr.recognize({ dataUrl })` → `{ text }`
 - `native/android/app/src/main/java/com/tipdam/gongmuwontools/MainActivity.java` → `android/app/src/main/java/com/tipdam/gongmuwontools/`
 - `native/android/app/src/main/AndroidManifest.xml` → `android/app/src/main/AndroidManifest.xml` (`CAMERA` 권한·`IMAGE_CAPTURE` `<queries>`)
-- `native/android/app/build.gradle` → `android/app/build.gradle` (`versionCode 3` / `versionName "1.2"`, ML Kit 의존성 추가)
+- `native/android/app/build.gradle` → `android/app/build.gradle` (`versionCode 4` / `versionName "1.3"`, ML Kit 의존성 추가)

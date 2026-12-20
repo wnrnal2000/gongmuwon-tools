@@ -811,6 +811,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .rc-item-memo{flex:1; min-width:0; font-size:12.5px; font-weight:700; color:var(--ink-2); line-height:1.4; overflow-wrap:anywhere;}
 .rc-item-del{flex:none; width:30px; height:30px; border-radius:10px; border:none; background:#fff; color:#8B95A1; font-size:16px; font-weight:700; cursor:pointer; line-height:1; padding:0;}
 .rc-item-del:active{background:var(--red-soft); color:var(--red);}
+.rc-item-move{flex:none; width:28px; height:30px; border-radius:10px; border:none; background:#fff; color:var(--blue-700); font-size:11px; font-weight:800; cursor:pointer; line-height:1; padding:0;}
+.rc-item-move:active{background:var(--blue-soft);}
+.rc-item-move:disabled{opacity:.32; cursor:default;}
 .rc-item-amt{font-size:16px; font-weight:800; color:var(--ink); letter-spacing:-0.02em; font-variant-numeric:tabular-nums; margin-top:4px;}
 .rc-item-thumbs{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:9px;}
 .rc-empty{padding:10px 0 4px;}
@@ -821,6 +824,12 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .rc-total-sub .rc-total-label{font-size:12px; color:var(--muted);}
 .rc-total-sub .rc-total-amt{font-size:15px; color:var(--blue-700);}
 .rc-pdf-btn{min-height:52px; font-size:15.5px; margin-top:16px;}
+/* PDF 영수증 사진 배열 선택 */
+.rc-pdf-layout-box{margin-top:16px; padding:11px 12px 12px; border-radius:16px; background:var(--field);}
+.rc-pdf-layout-title{font-size:12px; font-weight:800; color:var(--ink-2); margin:0 0 8px;}
+.rc-pdf-layout-seg .seg-btn{min-height:46px; font-size:12.5px; padding:5px 3px;}
+.rc-pdf-layout-seg .seg-btn small{font-size:10.5px;}
+.rc-pdf-layout-hint{font-size:11px; color:var(--muted); line-height:1.5; margin:8px 0 0;}
 /* 영수증 온디바이스 OCR (안드로이드 APK 전용 · 브라우저에서는 숨김) */
 .rc-ocr-box{margin-top:10px; padding:11px 12px; border-radius:14px; background:var(--blue-soft); border:1px solid #D3E4FB;}
 .rc-ocr-row{display:flex; align-items:center; gap:8px;}
@@ -834,6 +843,10 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
 .rc-ocr-raw{margin-top:5px;}
 .rc-ocr-raw summary{font-size:11px; font-weight:700; color:var(--blue-600); cursor:pointer;}
 .rc-ocr-raw pre{margin:6px 0 0; max-height:140px; overflow:auto; font-size:11px; line-height:1.45; white-space:pre-wrap; word-break:break-all; color:var(--ink-2); background:var(--field); border-radius:8px; padding:8px; font-family:inherit;}
+.rc-ocr-raw pre.rc-ocr-debug{max-height:170px; color:#1F3F73; background:#F1F6FD; box-shadow:inset 0 0 0 1px #D3E4FB;}
+.rc-ocr-copy-btn{width:100%; min-height:38px; margin:8px 0 0; padding:6px 10px; font-size:12.5px; border-radius:10px;}
+.rc-ocr-copy-area{display:block; width:100%; min-height:92px; margin:6px 0 0; box-sizing:border-box; font-size:11px; line-height:1.45; color:var(--ink-2); background:var(--field); border:1px solid var(--line); border-radius:8px; padding:8px; font-family:inherit; resize:vertical;}
+.rc-ocr-copy-area[hidden]{display:none;}
 
 /* 개인정보 가림 */
 .mask-textarea{min-height:132px; font-size:13.5px; font-weight:600;}
@@ -1998,7 +2011,13 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           <p class="rc-ocr-hint">기기 안에서 영수증 글자를 읽어 금액·날짜·상호를 입력칸에 채워 드립니다. 사진은 외부로 보내지 않습니다.</p>
           <div class="rc-ocr-result" id="rcOcrResult" hidden>
             <p class="rc-ocr-summary" id="rcOcrSummary"></p>
-            <details class="rc-ocr-raw"><summary>인식된 원문 보기</summary><pre id="rcOcrRaw"></pre></details>
+            <details class="rc-ocr-raw" id="rcOcrRawDetails">
+              <summary>인식된 원문·파서 로그 보기</summary>
+              <pre id="rcOcrRaw"></pre>
+              <pre class="rc-ocr-debug" id="rcOcrDebug" hidden></pre>
+              <button type="button" class="btn btn-secondary rc-ocr-copy-btn" id="rcOcrCopyBtn">📋 원문·로그 복사</button>
+              <textarea class="rc-ocr-copy-area" id="rcOcrCopyArea" readonly hidden aria-label="복사용 원문과 파서 로그"></textarea>
+            </details>
           </div>
         </div>
         <button type="button" class="btn btn-primary rc-add-btn" id="rcAddBtn">영수증 항목 추가</button>
@@ -2017,8 +2036,17 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
           <span class="rc-total-label">불러온 여비 계산 합계</span>
           <span class="rc-total-amt" id="rcYeobiTotal">0원</span>
         </div>
+        <div class="rc-pdf-layout-box">
+          <p class="rc-pdf-layout-title">영수증 PDF 사진 배열</p>
+          <div class="seg rc-pdf-layout-seg" id="rcPdfLayoutSeg" role="tablist" aria-label="영수증 PDF 사진 배열">
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-rclayout="one">1장 크게<small>1×1</small></button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-rclayout="two">2장 나란히<small>2×1</small></button>
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-rclayout="grid">2×2<small>4장</small></button>
+          </div>
+          <p class="rc-pdf-layout-hint" id="rcPdfLayoutHint">2×2 배열 · 한 페이지에 4장씩, 남는 사진은 다음 페이지로 이어집니다.</p>
+        </div>
         <button type="button" class="btn btn-primary rc-pdf-btn" id="rcPdfBtn">정산서 PDF 만들기</button>
-        <p class="hint-line">여비 계산 내역·영수증 목록·첨부 사진이 한 장의 A4 정산서로 만들어집니다. 교구 구입·체험학습 정산에도 그대로 쓰세요.</p>
+        <p class="hint-line">여비 계산 내역·영수증 목록·첨부 사진이 A4 정산서로 만들어집니다(사진이 많으면 배열에 맞춰 다음 페이지로 이어짐). 교구 구입·체험학습 정산에도 그대로 쓰세요.</p>
       </div>
     </div>
   </section>
@@ -2361,12 +2389,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     return canvas;
   }
 
-  function buildPdfBlobFromJpeg(jpegDataUrl, pxW, pxH) {
-    var b64 = jpegDataUrl.split(',')[1];
-    var bin = atob(b64);
-    var imgBytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) imgBytes[i] = bin.charCodeAt(i);
-
+  /* 여러 A4 페이지 JPEG를 하나의 다페이지 PDF(1.4)로 묶는다. pages: [{ url, w, h }, ...] */
+  function buildPdfBlobFromJpegs(pages) {
     var enc = function (s) {
       var arr = new Uint8Array(s.length);
       for (var j = 0; j < s.length; j++) arr[j] = s.charCodeAt(j) & 0xff;
@@ -2376,30 +2400,43 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var len = 0;
     var pushBytes = function (u8) { parts.push(u8); len += u8.length; };
     var pushStr = function (s) { pushBytes(enc(s)); };
-
     var offsets = [0];
+    var n = Math.max(1, pages.length);
+    var totalObjs = 2 + n * 3;
     pushStr('%PDF-1.4\n');
     offsets.push(len);
     pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
     offsets.push(len);
-    pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-    offsets.push(len);
-    pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
-    offsets.push(len);
-    pushStr('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + pxW + ' /Height ' + pxH + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + imgBytes.length + ' >>\nstream\n');
-    pushBytes(imgBytes);
-    pushStr('\nendstream\nendobj\n');
-    var contentStream = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
-    offsets.push(len);
-    pushStr('5 0 obj\n<< /Length ' + contentStream.length + ' >>\nstream\n' + contentStream + 'endstream\nendobj\n');
-
-    var xrefOffset = len;
-    pushStr('xref\n0 6\n0000000000 65535 f \n');
-    for (var k = 1; k <= 5; k++) {
-      pushStr(String(offsets[k]).padStart(10, '0') + ' 00000 n \n');
+    var kids = [];
+    for (var k = 0; k < n; k++) { kids.push((3 + k * 3) + ' 0 R'); }
+    pushStr('2 0 obj\n<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>\nendobj\n');
+    for (var i = 0; i < n; i++) {
+      var pg = pages[i] || {};
+      var pageNo = 3 + i * 3, imgNo = pageNo + 1, contNo = pageNo + 2;
+      var b64 = String(pg.url || '').split(',')[1] || '';
+      var bin = atob(b64);
+      var imgBytes = new Uint8Array(bin.length);
+      for (var b = 0; b < bin.length; b++) imgBytes[b] = bin.charCodeAt(b);
+      offsets.push(len);
+      pushStr(pageNo + ' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + imgNo + ' 0 R >> >> /Contents ' + contNo + ' 0 R >>\nendobj\n');
+      offsets.push(len);
+      pushStr(imgNo + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + (pg.w || 1240) + ' /Height ' + (pg.h || 1754) + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + imgBytes.length + ' >>\nstream\n');
+      pushBytes(imgBytes);
+      pushStr('\nendstream\nendobj\n');
+      var contentStream = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+      offsets.push(len);
+      pushStr(contNo + ' 0 obj\n<< /Length ' + contentStream.length + ' >>\nstream\n' + contentStream + 'endstream\nendobj\n');
     }
-    pushStr('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefOffset + '\n%%EOF\n');
+    var xrefOffset = len;
+    pushStr('xref\n0 ' + (totalObjs + 1) + '\n0000000000 65535 f \n');
+    for (var o = 1; o <= totalObjs; o++) {
+      pushStr(String(offsets[o]).padStart(10, '0') + ' 00000 n \n');
+    }
+    pushStr('trailer\n<< /Size ' + (totalObjs + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefOffset + '\n%%EOF\n');
     return new Blob(parts, { type: 'application/pdf' });
+  }
+  function buildPdfBlobFromJpeg(jpegDataUrl, pxW, pxH) {
+    return buildPdfBlobFromJpegs([{ url: jpegDataUrl, w: pxW, h: pxH }]);
   }
 
   function triggerBlobDownload(blob, filename) {
@@ -2424,13 +2461,16 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   var PDF_HINT_DEFAULT = '이미지를 길게 눌러 사진첩에 저장하거나 아래 버튼으로 PDF·이미지를 내보낼 수 있습니다.';
   var PDF_HINT_PHOTO = '이미지를 길게 눌러 사진첩에 저장하거나 아래 버튼으로 PNG 저장·공유할 수 있습니다.';
 
-  /* 완성된 A4 캔버스를 공용 PDF 모달(#pdfBackdrop)로 띄웁니다. */
+  /* 완성된 A4 캔버스를 공용 PDF 모달(#pdfBackdrop)로 띄웁니다. opts.extraCanvases가 있으면 다페이지 PDF로 묶습니다. */
   function openPaperModal(canvas, opts) {
     var p = nowDateParts();
     if (opts.printHtml != null) { $('#printSheet').innerHTML = opts.printHtml; }
+    var canvases = [canvas].concat(opts.extraCanvases || []);
     var pngUrl = canvas.toDataURL('image/png');
-    var jpgUrl = canvas.toDataURL('image/jpeg', 0.92);
-    var pdfBlob = buildPdfBlobFromJpeg(jpgUrl, canvas.width, canvas.height);
+    var pageImgs = canvases.map(function (cv) {
+      return { url: cv.toDataURL('image/jpeg', 0.92), w: cv.width, h: cv.height };
+    });
+    var pdfBlob = buildPdfBlobFromJpegs(pageImgs);
     currentPdfState = {
       kind: 'paper',
       title: opts.title,
@@ -2439,13 +2479,18 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       fileBase: opts.fileBase || '여비산출내역서',
       pngUrl: pngUrl,
       pdfBlob: pdfBlob,
-      canvas: canvas
+      canvas: canvas,
+      pageCount: canvases.length
     };
     $('#pdfSaveBtn').hidden = false;
     $('#pdfPrintBtn').hidden = false;
     $('#pngSaveBtn').textContent = '이미지 저장';
     $('#pdfShareBtn').textContent = '공유하기';
-    if ($('#pdfHint')) { $('#pdfHint').textContent = PDF_HINT_DEFAULT; }
+    if ($('#pdfHint')) {
+      $('#pdfHint').textContent = canvases.length > 1
+        ? ('PDF 저장·공유 시 전체 ' + canvases.length + '페이지가 포함됩니다(미리보기는 1페이지). ' + PDF_HINT_DEFAULT)
+        : PDF_HINT_DEFAULT;
+    }
     $('#pdfModalTitle').textContent = opts.title;
     $('#pdfPreviewImg').src = pngUrl;
     $('#pdfBackdrop').classList.add('open');
@@ -4970,8 +5015,31 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   var rcItems = [];
   var rcPending = [];
   var rcImported = null;
+  /* 영수증 PDF 사진 배열: one(1×1) · two(2×1) · grid(2×2, 기본) */
+  var rcPdfLayout = 'grid';
+  var RC_PDF_LAYOUTS = {
+    one: { cols: 1, rows: 1, label: '1장 크게 (1×1)', hint: '1×1 배열 · 한 페이지에 1장씩 크게, 남는 사진은 다음 페이지로 이어집니다.' },
+    two: { cols: 2, rows: 1, label: '2장 나란히 (2×1)', hint: '2×1 배열 · 한 페이지에 2장씩 나란히, 남는 사진은 다음 페이지로 이어집니다.' },
+    grid: { cols: 2, rows: 2, label: '2×2 (4장)', hint: '2×2 배열 · 한 페이지에 4장씩, 남는 사진은 다음 페이지로 이어집니다.' }
+  };
+  function rcPdfLayoutCfg() {
+    return RC_PDF_LAYOUTS[rcPdfLayout] || RC_PDF_LAYOUTS.grid;
+  }
+  function rcSetPdfLayout(layout) {
+    if (!RC_PDF_LAYOUTS[layout]) { return; }
+    rcPdfLayout = layout;
+    $$('#rcPdfLayoutSeg .seg-btn').forEach(function (b) {
+      var on = b.getAttribute('data-rclayout') === layout;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var hint = $('#rcPdfLayoutHint');
+    if (hint) { hint.textContent = RC_PDF_LAYOUTS[layout].hint; }
+  }
 
-  function rcItemHtml(it) {
+  function rcItemHtml(it, idx, total) {
+    idx = idx || 0;
+    total = total == null ? rcItems.length : total;
     var thumbs = it.photos.length ? '<div class="rc-item-thumbs">' + it.photos.map(function (p) {
       return '<img class="rc-thumb" src="' + p.dataUrl + '" alt="영수증 사진">';
     }).join('') + '</div>' : '';
@@ -4979,6 +5047,8 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       '<div class="rc-item-top">' +
         '<span class="rc-item-cat" data-cat="' + it.cat + '">' + (RC_CATS[it.cat] || '기타') + '</span>' +
         '<span class="rc-item-memo">' + htmlEsc(it.memo || (RC_CATS[it.cat] || '영수증')) + '</span>' +
+        '<button type="button" class="rc-item-move" data-rcmove="up" data-rcid="' + it.id + '" aria-label="위로 이동"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
+        '<button type="button" class="rc-item-move" data-rcmove="down" data-rcid="' + it.id + '" aria-label="아래로 이동"' + (idx >= total - 1 ? ' disabled' : '') + '>▼</button>' +
         '<button type="button" class="rc-item-del" data-rcdel="' + it.id + '" aria-label="영수증 삭제">×</button>' +
       '</div>' +
       '<div class="rc-item-amt">' + won(it.amount) + '</div>' +
@@ -4991,7 +5061,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   function renderReceiptList() {
     var list = $('#rcList');
     if (!list) { return; }
-    list.innerHTML = rcItems.map(rcItemHtml).join('');
+    list.innerHTML = rcItems.map(function (it, i) { return rcItemHtml(it, i, rcItems.length); }).join('');
     $('#rcTotal').textContent = won(rcTotalAmount());
     $('#rcCount').textContent = rcItems.length + '건';
     $('#rcEmpty').hidden = rcItems.length > 0;
@@ -5019,11 +5089,14 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (rcPending.length === 0) {
       var ocrRes = $('#rcOcrResult');
       if (ocrRes) { ocrRes.hidden = true; }
+      var ocrCopyArea = $('#rcOcrCopyArea');
+      if (ocrCopyArea) { ocrCopyArea.hidden = true; }
     }
   }
   /* ---- 2-B. 영수증 온디바이스 OCR (안드로이드 APK 네이티브 브리지 · 브라우저에서는 조용히 숨김) ---- */
   var rcOcrBusy = false;
   var rcCatTouched = false;
+  var rcLastOcrCopyText = '';
   function rcOcrPlugin() {
     try {
       var cap = window.Capacitor;
@@ -5060,7 +5133,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       rcOcrSetBusy(false);
       var text = res && typeof res === 'object' ? (res.text != null ? res.text : '') : (res == null ? '' : String(res));
       var raw = String(text || '').trim();
-      try { delete photo.ocrDataUrl; } catch (e) {}
+      // OCR용 고해상도 원본(photo.ocrDataUrl)은 다시 눌러도 재사용하도록 유지한다.
       if (!raw) {
         if (!opts.silent) { showToast('영수증 글자를 인식하지 못했어요. 직접 입력해 주세요'); }
         return;
@@ -5069,7 +5142,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     };
     var fail = function () {
       rcOcrSetBusy(false);
-      try { delete photo.ocrDataUrl; } catch (e) {}
+      // 실패해도 고해상도 원본을 지우지 않아 버튼 재시도 시 2048px 원본으로 다시 인식한다.
       if (!opts.silent) { showToast('영수증 인식에 실패했어요. 직접 입력해 주세요'); }
     };
     try {
@@ -5119,6 +5192,7 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (parsed.category) { parts.push('항목 ' + (RC_CATS[parsed.category] || '기타')); }
     var sumEl = $('#rcOcrSummary');
     var rawEl = $('#rcOcrRaw');
+    var dbgEl = $('#rcOcrDebug');
     var resBox = $('#rcOcrResult');
     if (sumEl) {
       sumEl.textContent = parts.length
@@ -5126,10 +5200,42 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
         : '금액·날짜·상호를 찾지 못했어요. 원문을 보고 직접 입력해 주세요.';
     }
     if (rawEl) { rawEl.textContent = raw; }
+    if (dbgEl) {
+      dbgEl.textContent = parsed.debugLog || '';
+      dbgEl.hidden = !parsed.debugLog;
+    }
+    rcLastOcrCopyText = raw + (parsed.debugLog ? '\n\n' + parsed.debugLog : '');
+    var copyArea = $('#rcOcrCopyArea');
+    if (copyArea) { copyArea.hidden = true; copyArea.value = ''; }
     if (resBox) { resBox.hidden = false; }
     if (filled.length) { showToast('영수증에서 ' + filled.join('·') + ' 자동 입력'); }
     else if (parts.length) { showToast('영수증에서 값을 찾았지만 입력칸이 이미 채워져 있어요'); }
     else { showToast('영수증을 읽었지만 자동으로 채울 값을 찾지 못했어요'); }
+  }
+  // 모바일 앱 웹뷰에서는 비동기 클립보드 API를 쓰지 않고(다른 복사 버튼과 동일),
+  // 선택 가능한 텍스트 영역을 펼쳐 전체 선택 + document.execCommand('copy') + 안내 토스트로 처리한다.
+  function rcOcrCopyText() {
+    var text = rcLastOcrCopyText;
+    if (!text) {
+      var rawEl = $('#rcOcrRaw');
+      var dbgEl = $('#rcOcrDebug');
+      text = (rawEl ? rawEl.textContent : '') + (dbgEl && dbgEl.textContent ? '\n\n' + dbgEl.textContent : '');
+    }
+    if (!text) { showToast('복사할 원문이 없습니다'); return; }
+    var area = $('#rcOcrCopyArea');
+    if (area) {
+      area.value = text;
+      area.hidden = false;
+      try {
+        area.focus({ preventScroll: true });
+        area.select();
+        area.setSelectionRange(0, text.length);
+      } catch (e) {}
+    }
+    var ok = false;
+    try { ok = !!(document.execCommand && document.execCommand('copy')); } catch (e) { ok = false; }
+    if (ok) { showToast('원문·로그를 복사했습니다'); }
+    else { showToast('자동 복사가 안 되면 선택된 글을 길게 눌러 복사하세요'); }
   }
 
   /* ---- 2-C. 한국어 영수증 텍스트 파서 (금액·날짜·상호·항목 추정) ---- */
@@ -5213,36 +5319,61 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (/(승인번호|사업자|가맹점번호|카드번호|거래번호|전표번호|영수증번호|일련번호|TEL|전화번호|우편번호|FAX)/.test(compact) && !/(금액|합계)/.test(compact)) { s -= 6; }
     return s;
   }
-  function rcFindAmount(lines) {
+  function rcAmountReason(compact) {
+    var r;
+    if (/(금액합계|합계금액)/.test(compact)) { r = '금액합계/합계금액'; }
+    else if (/(총합계|총액|총결제|결제대상금액|결제금액|승인금액|카드승인|매출금액|청구금액|받을금액|청구액|결제액|승인액)/.test(compact)) { r = '총액/결제금액'; }
+    else if (/합계/.test(compact) && !/(수량|건수|개수|매수)/.test(compact)) { r = '합계'; }
+    else if (/금액/.test(compact)) { r = '금액'; }
+    else if (/원/.test(compact)) { r = '원 표시'; }
+    else { r = '금액 키워드 없음'; }
+    if (/(부가세|공급가액|과세|면세|할인|거스름|현금|받은금액|투입금액|선결제|예치)/.test(compact) && !/(총액|합계|승인|결제금액|청구|받을금액)/.test(compact)) {
+      r += ' · 감점: 부가세/할인/현금 등';
+    }
+    if (/(승인번호|사업자|가맹점번호|카드번호|거래번호|전표번호|영수증번호|일련번호|TEL|전화번호|우편번호|FAX)/.test(compact) && !/(금액|합계)/.test(compact)) {
+      r += ' · 감점: 번호/사업자/TEL';
+    }
+    return r;
+  }
+  function rcFindAmount(lines, dbg) {
     var best = null;
     var bestAny = null;
     for (var i = 0; i < lines.length; i++) {
       var line = lines[i];
       var compact = line.replace(/\s+/g, '');
+      // 금액 점수 판별용 사본에만 오타 사전·유사 키워드 매칭을 적용 (원문·상호는 건드리지 않음)
+      var kcompact = rcKeywordNormalize(compact, dbg);
       var vals = rcExtractAmounts(line);
-      var score = rcAmountScore(compact);
+      var score = rcAmountScore(kcompact);
+      var reason = rcAmountReason(kcompact);
       if (rcIsAddressLine(line)) {
         // 주소 줄의 우편번호·도로명·번지 숫자는 금액 후보에서 제외 (명시적 금액 키워드가 있는 경우만 강한 감점 후 사용)
-        if (score < 8) { continue; }
+        if (score < 8) {
+          if (dbg && dbg.addressSkipped) { dbg.addressSkipped.push({ line: line, score: score, reason: reason }); }
+          continue;
+        }
         vals = [];
         score -= 8;
+        reason += ' · 주소 줄 감점(-8)';
       }
       if (!vals.length && score >= 8 && i + 1 < lines.length && !rcIsAddressLine(lines[i + 1])) {
         var nv = rcExtractAmounts(lines[i + 1]);
-        if (nv.length) { vals = nv; score += 1; }
+        if (nv.length) { vals = nv; score += 1; reason += ' · 다음 줄 금액(+1)'; }
       }
       if (!vals.length) { continue; }
+      var vmax = Math.max.apply(null, vals);
+      if (dbg && dbg.candidates) { dbg.candidates.push({ value: vmax, score: score, line: line, reason: reason, kw: score >= 8 }); }
       if (score >= 8) {
-        var c = { value: Math.max.apply(null, vals), score: score, line: line, kw: true };
+        var c = { value: vmax, score: score, line: line, kw: true, reason: reason };
         if (!best || c.score > best.score || (c.score === best.score && c.value > best.value)) { best = c; }
       }
       if (score >= 0) {
-        var v = Math.max.apply(null, vals);
-        if (!bestAny || score > bestAny.score || (score === bestAny.score && v > bestAny.value)) {
-          bestAny = { value: v, score: score, line: line, kw: false };
+        if (!bestAny || score > bestAny.score || (score === bestAny.score && vmax > bestAny.value)) {
+          bestAny = { value: vmax, score: score, line: line, kw: false, reason: reason };
         }
       }
     }
+    if (dbg) { dbg.chosen = best || bestAny || null; }
     if (best) { return best; }
     return bestAny;
   }
@@ -5252,8 +5383,44 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (v.length > 40) { v = v.slice(0, 40); }
     return v;
   }
-  function rcFindMerchant(lines) {
+  var RC_MERCHANT_LABELS = ['상호명', '가맹점명', '상호', '가맹점', '매장명', '매장', '업체명', '업체', '점포명', '점포', '판매자', '공급자'];
+  function rcMatchMerchantLabel(tok, dbg) {
+    var t = String(tok || '').replace(/\s+/g, '');
+    if (!t || /[\d]/.test(t) || !/[가-힣]/.test(t)) { return ''; }
+    var i;
+    for (i = 0; i < RC_MERCHANT_LABELS.length; i++) {
+      if (t === RC_MERCHANT_LABELS[i]) { return RC_MERCHANT_LABELS[i]; }
+    }
+    // 라벨 오타 보정: 2~4글자 라벨을 자모 유사도로만 매칭 (상호 값은 원문 그대로 사용)
+    if (t.length < 2 || t.length > 4) { return ''; }
+    for (i = 0; i < RC_MERCHANT_LABELS.length; i++) {
+      var c = RC_MERCHANT_LABELS[i];
+      if (c.length !== t.length) { continue; }
+      var limit = c.length <= 2 ? 1 : 2;
+      if (rcJamoDistance(t, c) <= limit) {
+        if (dbg && dbg.label) { rcDbgAdd(dbg.label, String(tok || '').trim(), c, 1); }
+        return c;
+      }
+    }
+    return '';
+  }
+  function rcMerchantValueOk(val) {
+    var v = rcCleanMerchant(val);
+    if (v && v.length >= 2 && !/^\d+$/.test(v) && !/^(번호|등록|자|명|없음)$/.test(v)) { return v; }
+    return '';
+  }
+  function rcFindMerchant(lines, dbg) {
     var i, m;
+    // (1) '라벨 : 값' 줄 — 라벨 유사 매칭 포함 (예: 가맹점멍 → 가맹점명)
+    for (i = 0; i < lines.length; i++) {
+      var cm = lines[i].match(/^(.{1,12}?)\s*[:：]\s*(.+)$/);
+      if (!cm) { continue; }
+      var lab = rcMatchMerchantLabel(cm[1], dbg);
+      if (!lab) { continue; }
+      var rawVal = String(cm[2] || '').split(/\s+(?=[가-힣A-Za-z]+\s*[:：])/)[0].split(/\s{2,}/)[0];
+      var v0 = rcMerchantValueOk(rawVal);
+      if (v0) { return v0; }
+    }
     var labelRe = /(?:상\s*호(?:명)?|가\s*맹\s*점(?:명)?|매\s*장(?:명)?|업\s*체(?:명)?|점\s*포(?:명)?|판\s*매\s*자|공\s*급\s*자)\s*[:：]?\s*(.+)$/;
     for (i = 0; i < lines.length; i++) {
       m = lines[i].match(labelRe);
@@ -5283,8 +5450,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     }
     return '';
   }
-  function rcGuessCat(text) {
-    var t = String(text || '').replace(/\s+/g, '');
+  function rcGuessCat(text, dbg) {
+    // 업종 판별용 사본에만 오타 사전·유사 키워드 매칭 적용 (텍시→택시, 주자→주차 등)
+    var t = rcKeywordNormalize(String(text || '').replace(/\s+/g, ''), dbg);
     if (/통행료|하이패스|톨게이트|도로공사|한국도로|유료도로/.test(t)) { return 'toll'; }
     if (/주차|파킹/.test(t)) { return 'parking'; }
     if (/주유|휴게소|S-?OIL|에스오일|GS칼텍스|SK엔크린|SK가스|현대오일뱅크|오일뱅크|알뜰주유|충전소|리터|L당|휘발유|경유|등유|LPG/.test(t)) { return 'fuel'; }
@@ -5292,13 +5460,153 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     if (/식당|김밥|분식|국밥|백반|한식|중식|일식|양식|치킨|피자|버거|햄버거|커피|카페|베이커리|빵집|제과|디저트|음식|식대|뷔페|고기|갈비|삼겹|곰탕|탕|만두|초밥|스시|롯데리아|맥도날드|스타벅스|이디야|메가커피|빽다방|투썸|파리바게뜨|던킨|푸드|다이닝|레스토랑|주점|호프|포차|떡볶이|돈까스|카레|덮밥|국수/.test(t)) { return 'meal'; }
     return '';
   }
-  function rcNormalizeOcrText(raw) {
-    var s = String(raw || '');
-    // 자주 깨지는 금액 키워드 OCR 오타 보정
-    s = s.replace(/합\s*게/g, '합계')
-         .replace(/함\s*계/g, '합계')
-         .replace(/금\s*엑/g, '금액')
-         .replace(/총\s*엑/g, '총액');
+  /* ---- 오타 보정 사전 (ML Kit 한국어 영수증 OCR 빈발 오인식) ---- */
+  // RC_TYPO_EXACT: 실제 단어와 겹치지 않는 오타만 본문에 직접 적용 (긴 것부터)
+  var RC_TYPO_EXACT = [
+    ['승인금엑', '승인금액'], ['승인급액', '승인금액'], ['숭인금액', '승인금액'],
+    ['결제금엑', '결제금액'], ['결제급액', '결제금액'], ['결재금액', '결제금액'], ['결재금엑', '결제금액'],
+    ['공급가엑', '공급가액'], ['금액합게', '금액합계'], ['합계금엑', '합계금액'],
+    ['거례일시', '거래일시'], ['거레일시', '거래일시'],
+    ['가맹점멍', '가맹점명'], ['사업자변호', '사업자번호'],
+    ['부과세', '부가세'], ['부기세', '부가세'], ['주유쇼', '주유'],
+    ['합게', '합계'], ['함계', '합계'],
+    ['금엑', '금액'], ['급액', '금액'], ['글액', '금액'],
+    ['총엑', '총액'], ['송액', '총액'], ['층액', '총액']
+  ];
+  // RC_TYPO_SOFT: 실제 단어(함께·주자 등)와 겹칠 수 있어 키워드 점수·항목 판별용 사본에만 적용
+  var RC_TYPO_SOFT = [
+    { from: '함께', to: '합계', re: /함께(?!\s*[가-힣])/g },
+    { from: '텍시', to: '택시', re: /텍\s*시/g },
+    { from: '주자', to: '주차', re: /주\s*자/g }
+  ];
+  // RC_FUZZY_KEYWORDS: 자모 유사도(한 글자 오타 수준)로 매칭할 2~5글자 핵심 라벨 (사본에만 적용)
+  var RC_FUZZY_KEYWORDS = [
+    '가맹점번호', '사업자번호', '영수증번호', '결제대상금',
+    '금액합계', '합계금액', '승인금액', '결제금액', '공급가액', '거래일시', '카드승인',
+    '매출금액', '청구금액', '받을금액', '받은금액', '투입금액', '승인번호', '카드번호',
+    '거래번호', '전표번호', '일련번호', '전화번호', '우편번호', '가맹점명',
+    '총합계', '총결제', '부가세', '사업자', '가맹점', '승인액', '결제액', '청구액',
+    '매출액', '판매자', '공급자', '상호명', '거스름', '영수증',
+    '합계', '금액', '총액', '과세', '면세', '할인', '현금', '예치'
+  ];
+  function rcDbgAdd(list, from, to, n, dist) {
+    if (!list) { return; }
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].from === from && list[i].to === to) {
+        list[i].count += (n || 1);
+        if (dist != null && list[i].dist == null) { list[i].dist = dist; }
+        return;
+      }
+    }
+    var e = { from: from, to: to, count: n || 1 };
+    if (dist != null) { e.dist = dist; }
+    list.push(e);
+  }
+  function rcTypoPattern(word) {
+    return new RegExp(word.split('').map(function (ch) {
+      return ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }).join('\\s*'), 'g');
+  }
+  function rcApplyTypoFix(s, dbg) {
+    var out = String(s || '');
+    for (var i = 0; i < RC_TYPO_EXACT.length; i++) {
+      var from = RC_TYPO_EXACT[i][0], to = RC_TYPO_EXACT[i][1];
+      var cnt = 0;
+      if (from === '급액') {
+        // '지급액·공급액' 같은 실제 단어는 건드리지 않고 '급액' 단독 오타만 보정
+        out = out.replace(/(^|[^공지수보미과])급\s*액/g, function (m, pre) { cnt++; return pre + '금액'; });
+      } else {
+        out = out.replace(rcTypoPattern(from), function () { cnt++; return to; });
+      }
+      if (cnt && dbg && dbg.fixes) { rcDbgAdd(dbg.fixes, from, to, cnt); }
+    }
+    // '합계금 9,900' → '합계 9,900' ('합계금액'은 그대로 둠)
+    var c2 = 0;
+    out = out.replace(/합\s*계\s*금(?!\s*액)/g, function () { c2++; return '합계'; });
+    if (c2 && dbg && dbg.fixes) { rcDbgAdd(dbg.fixes, '합계금', '합계', c2); }
+    return out;
+  }
+  function rcDecomposeHangul(ch) {
+    var code = ch.charCodeAt(0);
+    if (code < 0xAC00 || code > 0xD7A3) { return null; }
+    var idx = code - 0xAC00;
+    return [Math.floor(idx / 588), Math.floor((idx % 588) / 28), idx % 28];
+  }
+  function rcJamoDistance(a, b) {
+    var d = 0;
+    for (var i = 0; i < a.length; i++) {
+      var ca = a.charAt(i), cb = b.charAt(i);
+      if (ca === cb) { continue; }
+      var da = rcDecomposeHangul(ca), db = rcDecomposeHangul(cb);
+      if (da && db) {
+        if (da[0] !== db[0]) { d++; }
+        if (da[1] !== db[1]) { d++; }
+        if (da[2] !== db[2]) { d++; }
+      } else { d++; }
+    }
+    return d;
+  }
+  // 유사 키워드 매칭: 2글자는 한 글자 완전 일치 + 나머지 자모 1개 이내 차이,
+  // 3~5글자는 한 글자만 다르고 자모 2개 이내 차이일 때만 매칭 (상호·일반 본문 오염 방지)
+  function rcFuzzyKeywordDiff(win, canon) {
+    var L = canon.length;
+    var diffs = 0, jamoDiff = 0, identical = 0;
+    for (var i = 0; i < L; i++) {
+      if (win.charAt(i) === canon.charAt(i)) { identical++; continue; }
+      diffs++;
+      jamoDiff += rcJamoDistance(win.charAt(i), canon.charAt(i));
+    }
+    if (diffs === 0) { return 0; }
+    if (L === 2) { return (identical === 1 && jamoDiff <= 1) ? jamoDiff : -1; }
+    return (diffs === 1 && jamoDiff <= 2) ? jamoDiff : -1;
+  }
+  function rcKeywordNormalize(s, dbg) {
+    var out = rcApplyTypoFix(s, dbg);
+    var i, j;
+    for (i = 0; i < RC_TYPO_SOFT.length; i++) {
+      var sf = RC_TYPO_SOFT[i];
+      var cnt = 0;
+      out = out.replace(sf.re, function () { cnt++; return sf.to; });
+      if (cnt && dbg && dbg.soft) { rcDbgAdd(dbg.soft, sf.from, sf.to, cnt); }
+    }
+    // 이미 올바른 키워드가 들어 있는 구간은 유사 매칭이 건드리지 않도록 잠근다 (예: 부가세 안의 '가세')
+    var locked = [];
+    for (i = 0; i < RC_FUZZY_KEYWORDS.length; i++) {
+      var kw = RC_FUZZY_KEYWORDS[i];
+      var pos = out.indexOf(kw);
+      while (pos >= 0) {
+        locked.push([pos, pos + kw.length]);
+        pos = out.indexOf(kw, pos + kw.length);
+      }
+    }
+    var overlapsLocked = function (a, b) {
+      for (var x = 0; x < locked.length; x++) {
+        if (a < locked[x][1] && b > locked[x][0]) { return true; }
+      }
+      return false;
+    };
+    for (i = 0; i < RC_FUZZY_KEYWORDS.length; i++) {
+      var canon = RC_FUZZY_KEYWORDS[i];
+      if (out.indexOf(canon) >= 0) { continue; }
+      var L = canon.length;
+      for (j = 0; j + L <= out.length; j++) {
+        if (overlapsLocked(j, j + L)) { continue; }
+        var win = out.substr(j, L);
+        if (/[^\uAC00-\uD7A3]/.test(win)) { continue; }
+        var dist = rcFuzzyKeywordDiff(win, canon);
+        if (dist > 0) {
+          out = out.slice(0, j) + canon + out.slice(j + L);
+          locked.push([j, j + L]);
+          if (dbg && dbg.fuzzy) { rcDbgAdd(dbg.fuzzy, win, canon, 1, dist); }
+          break;
+        }
+      }
+    }
+    return out;
+  }
+  function rcNormalizeOcrText(raw, dbg) {
+    // 자주 깨지는 금액 키워드 OCR 오타 보정 (정확 사전)
+    var s = rcApplyTypoFix(String(raw || ''), dbg);
     // 숫자 문맥 안의 O/o → 0, l/I/| → 1 보정 (영문 단어는 건드리지 않음)
     s = s.replace(/[0-9OoIl|]+(?:[.,\-][0-9OoIl|]+)*/g, function (tok) {
       if (!/\d/.test(tok) || !/^[0-9OoIl|.,\-]+$/.test(tok)) { return tok; }
@@ -5306,17 +5614,103 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     });
     return s;
   }
+  function rcFmtWon(v) {
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+  }
+  function rcShortLine(s, n) {
+    var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    n = n || 48;
+    return t.length > n ? t.slice(0, n - 1) + '…' : t;
+  }
+  function rcCollectExcluded(lines) {
+    var ex = { addr: [], post: [], phone: [], card: [], biz: [] };
+    var phoneRe = /(?:TEL|Tel|tel|FAX|Fax|fax|전화(?:번호)?|휴대(?:전화)?|H\.?\s?P)\s*[:：.]?\s*(?:\+?82[-\s]*)?\(?0?\d{2,3}\)?[-\s]*\d{3,4}[-\s]*\d{4}/;
+    var phoneBareRe = /(?:^|[^\d])(?:\+?82[-\s]*)?\(?0\d{1,2}\)?[-\s]*\d{3,4}[-\s]*\d{4}(?!\d)/;
+    var postRe = /[\(\[]\s*\d{5}\s*[\)\]]|(?:^|\s)(?:우편번호|우)\s*[:：]?\s*\d{5}(?=\s|$)/;
+    var cardRe = /카드번호|승인번호|가맹점번호|거래번호|전표번호|일련번호|(?:[0-9*]{4}[\s-]+){2,}[0-9*]{4}|\d{4}\s*-\s*\*{4}/;
+    var bizRe = /사업자\s*(?:등록)?\s*번호|\d{3}\s*-\s*\d{2}\s*-\s*\d{5}/;
+    lines.forEach(function (l) {
+      var isPost = postRe.test(l);
+      if (isPost) { ex.post.push(l); }
+      else if (rcIsAddressLine(l)) { ex.addr.push(l); }
+      if (phoneRe.test(l) || phoneBareRe.test(l)) { ex.phone.push(l); }
+      if (cardRe.test(l)) { ex.card.push(l); }
+      if (bizRe.test(l)) { ex.biz.push(l); }
+    });
+    return ex;
+  }
+  function rcBuildParseDebug(lines, ex, dbg, amt, date, merchant, category) {
+    var out = [];
+    out.push('[파서 디버그 로그]');
+    out.push('원문 줄 수: ' + lines.length);
+    out.push('찾은 날짜: ' + (date || '없음'));
+    if (dbg.fixes && dbg.fixes.length) {
+      out.push('오타 보정(정확 사전): ' + dbg.fixes.map(function (f) { return f.from + '→' + f.to + ' ' + f.count + '건'; }).join(', '));
+    } else {
+      out.push('오타 보정(정확 사전): 없음');
+    }
+    var kws = [];
+    (dbg.soft || []).forEach(function (f) { kws.push(f.from + '→' + f.to + ' ' + f.count + '건'); });
+    (dbg.fuzzy || []).forEach(function (f) { kws.push(f.from + '→' + f.to + '(자모 ' + f.dist + ')'); });
+    (dbg.label || []).forEach(function (f) { kws.push('라벨 ' + f.from + '→' + f.to); });
+    out.push('유사 키워드 사전 매칭: ' + (kws.length ? kws.join(', ') : '없음'));
+    out.push('제외 줄: 주소 ' + ex.addr.length + ' · 우편번호 ' + ex.post.length + ' · 전화 ' + ex.phone.length + ' · 카드/승인번호 ' + ex.card.length + ' · 사업자번호 ' + ex.biz.length);
+    var exLines = [];
+    if (ex.addr.length) { exLines.push('주소: ' + rcShortLine(ex.addr[0], 44)); }
+    if (ex.post.length) { exLines.push('우편번호: ' + rcShortLine(ex.post[0], 44)); }
+    if (ex.phone.length) { exLines.push('전화: ' + rcShortLine(ex.phone[0], 44)); }
+    if (ex.card.length) { exLines.push('카드/승인번호: ' + rcShortLine(ex.card[0], 44)); }
+    if (ex.biz.length) { exLines.push('사업자번호: ' + rcShortLine(ex.biz[0], 44)); }
+    if (dbg.addressSkipped && dbg.addressSkipped.length) {
+      exLines.push('주소 줄 금액 제외: ' + rcShortLine(dbg.addressSkipped[0].line, 44));
+    }
+    exLines.forEach(function (l) { out.push('  - ' + l); });
+    var cands = (dbg.candidates || []).slice().sort(function (a, b) {
+      return b.score - a.score || b.value - a.value;
+    });
+    var top = cands.slice(0, 5);
+    if (top.length) {
+      out.push('금액 후보 상위 ' + top.length + '개' + (cands.length > top.length ? ' (전체 ' + cands.length + '개)' : '') + ':');
+      top.forEach(function (c, i) {
+        out.push('  ' + (i + 1) + ') ' + rcFmtWon(c.value) + ' · 점수 ' + c.score + ' · ' + c.reason + ' · "' + rcShortLine(c.line, 34) + '"');
+      });
+    } else {
+      out.push('금액 후보: 없음');
+    }
+    if (amt) {
+      out.push('최종 선택: ' + rcFmtWon(amt.value) + ' · 점수 ' + amt.score + ' · ' + (amt.reason || '') + ' · ' + (amt.kw ? '금액 키워드 기반' : '키워드 없음(점수 높은 금액 대체)') + ' · "' + rcShortLine(amt.line, 34) + '"');
+    } else {
+      out.push('최종 선택: 없음 (금액을 찾지 못함)');
+    }
+    out.push('최종 상호: ' + (merchant || '없음'));
+    out.push('최종 항목: ' + (RC_CATS[category] || '기타') + (category ? ' (' + category + ')' : ''));
+    return out.join('\n');
+  }
   function rcParseReceiptText(raw) {
-    var text = rcNormalizeOcrText(raw).replace(/\r\n?/g, '\n');
+    var dbg = { fixes: [], soft: [], fuzzy: [], label: [], addressSkipped: [], candidates: [], chosen: null };
+    var text = rcNormalizeOcrText(raw, dbg).replace(/\r\n?/g, '\n');
     var lines = text.split('\n').map(function (l) { return l.replace(/[ \t]+/g, ' ').trim(); }).filter(function (l) { return l.length > 0; });
-    var amt = rcFindAmount(lines);
-    var merchant = rcFindMerchant(lines);
+    var amt = rcFindAmount(lines, dbg);
+    var merchant = rcFindMerchant(lines, dbg);
+    var date = rcFindDate(text);
+    // 항목 추정은 별도 로그에 받고, 금액 판별에서 이미 기록된 매칭은 중복 없이 합친다
+    var gdbg = { fixes: [], soft: [], fuzzy: [], label: dbg.label };
+    var category = rcGuessCat(text + ' ' + merchant, gdbg);
+    ['fixes', 'soft', 'fuzzy'].forEach(function (k) {
+      gdbg[k].forEach(function (f) {
+        var exists = dbg[k].some(function (e) { return e.from === f.from && e.to === f.to; });
+        if (!exists) { dbg[k].push(f); }
+      });
+    });
+    var ex = rcCollectExcluded(lines);
+    var debugLog = rcBuildParseDebug(lines, ex, dbg, amt, date, merchant, category);
     return {
       amount: amt ? amt.value : 0,
       amountKw: amt ? !!amt.kw : false,
-      date: rcFindDate(text),
+      date: date,
       merchant: merchant,
-      category: rcGuessCat(text + ' ' + merchant)
+      category: category,
+      debugLog: debugLog
     };
   }
 
@@ -5487,52 +5881,98 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     ctx.textAlign = 'left';
     y += 60 + 30;
 
-    /* 첨부 영수증 사진 썸네일 */
+    /* 첨부 영수증 사진 썸네일 — 선택 배열(1×1 / 2×1 / 2×2)에 맞춰 한 페이지에 cols×rows장씩, 남는 사진은 다음 페이지 */
+    var cfg = rcPdfLayoutCfg();
+    var perPage = cfg.cols * cfg.rows;
+    var photoPages = photoSlots.length ? Math.ceil(photoSlots.length / perPage) : 1;
     if (photoSlots.length) {
-      var cellW = Math.floor((innerW - 3 * 18) / 4);
-      var cellH = 168;
       var gridTop = y + 46;
       var footTop = H - 150;
-      var maxGridRows = Math.max(1, Math.floor((footTop - gridTop + 18) / (cellH + 18)));
-      var capacity = maxGridRows * 4;
-      var shownSlots = photoSlots.slice(0, capacity);
+      var availH = Math.max(120, footTop - gridTop - 6);
+      var shownSlots = photoSlots.slice(0, perPage);
       ctx.fillStyle = '#191F28';
       ctx.font = 'bold 26px ' + PDF_FONT;
-      ctx.fillText('첨부 영수증 사진 (' + photoSlots.length + '장' + (photoSlots.length > shownSlots.length ? ' 중 ' + shownSlots.length + '장' : '') + ')', pad, y + 22);
-      shownSlots.forEach(function (slot, i) {
-        var r = Math.floor(i / 4), c = i % 4;
-        var x = pad + c * (cellW + 18);
-        var ty = gridTop + r * (cellH + 18);
-        var photoH = cellH - 26;
-        roundRectPath(ctx, x, ty, cellW, photoH, 12);
-        ctx.fillStyle = '#F8FAFC'; ctx.fill();
-        var img = slot.dataUrl ? imgs[slot.dataUrl] : null;
-        if (img) {
-          /* 영수증 사진도 잘림 없는 전체 맞춤(contain)으로 통일 */
-          var pb = drawContainImage(ctx, img, x, ty, cellW, photoH, 12);
-          if (pb.w < cellW - 2 || pb.h < photoH - 2) {
-            ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
-            roundRectPath(ctx, pb.x + 1, pb.y + 1, Math.max(2, pb.w - 2), Math.max(2, pb.h - 2), 8);
-            ctx.stroke();
-          }
-        } else {
-          ctx.fillStyle = '#8B95A1';
-          ctx.font = '20px ' + PDF_FONT;
-          ctx.textAlign = 'center';
-          ctx.fillText('이미지 없음', x + cellW / 2, ty + photoH / 2 + 7);
-          ctx.textAlign = 'left';
-        }
-        ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
-        roundRectPath(ctx, x + 1, ty + 1, cellW - 2, photoH - 2, 12);
-        ctx.stroke();
-        ctx.fillStyle = '#4E5968';
-        ctx.font = '19px ' + PDF_FONT;
-        ctx.fillText('#' + (i + 1) + ' ' + slot.cat, x + 4, ty + cellH - 1);
-      });
+      ctx.fillText('첨부 영수증 사진 (' + photoSlots.length + '장 · ' + cfg.label + (photoPages > 1 ? ' · ' + photoPages + '페이지' : '') + ')', pad, y + 22);
+      rcDrawPhotoGrid(ctx, imgs, cfg, shownSlots, pad, innerW, gridTop, availH, 1);
     }
 
-    drawDocFooter(ctx, W, H, pad, '본 정산서는 참고용이며 실제 정산은 소속 기관 기준에 따릅니다.');
+    drawDocFooter(ctx, W, H, pad, '본 정산서는 참고용이며 실제 정산은 소속 기관 기준에 따릅니다.' + (photoPages > 1 ? '  ·  1/' + photoPages : ''));
     return canvas;
+  }
+  /* 선택 배열에 맞춰 사진 셀을 contain 비율을 유지해 그린다 (cols × rows칸) */
+  function rcDrawPhotoGrid(ctx, imgs, cfg, slots, pad, innerW, gridTop, availH, startNo) {
+    var gap = 18;
+    var cols = cfg.cols, rows = cfg.rows;
+    var cellW = Math.floor((innerW - (cols - 1) * gap) / cols);
+    var cellH = Math.floor((availH - (rows - 1) * gap) / rows);
+    if (cellH < 110) { cellH = 110; }
+    var labelH = cellH >= 200 ? 32 : 26;
+    var photoH = cellH - labelH;
+    slots.forEach(function (slot, i) {
+      if (i >= cols * rows) { return; }
+      var r = Math.floor(i / cols), c = i % cols;
+      var x = pad + c * (cellW + gap);
+      var ty = gridTop + r * (cellH + gap);
+      roundRectPath(ctx, x, ty, cellW, photoH, 12);
+      ctx.fillStyle = '#F8FAFC'; ctx.fill();
+      var img = slot.dataUrl ? imgs[slot.dataUrl] : null;
+      if (img) {
+        /* 영수증 사진은 잘림 없는 전체 맞춤(contain)으로 통일 */
+        var pb = drawContainImage(ctx, img, x, ty, cellW, photoH, 12);
+        if (pb.w < cellW - 2 || pb.h < photoH - 2) {
+          ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+          roundRectPath(ctx, pb.x + 1, pb.y + 1, Math.max(2, pb.w - 2), Math.max(2, pb.h - 2), 8);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = '#8B95A1';
+        ctx.font = '20px ' + PDF_FONT;
+        ctx.textAlign = 'center';
+        ctx.fillText('이미지 없음', x + cellW / 2, ty + photoH / 2 + 7);
+        ctx.textAlign = 'left';
+      }
+      ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+      roundRectPath(ctx, x + 1, ty + 1, cellW - 2, photoH - 2, 12);
+      ctx.stroke();
+      ctx.fillStyle = '#4E5968';
+      ctx.font = (cellH >= 200 ? '21px ' : '19px ') + PDF_FONT;
+      ctx.fillText('#' + (startNo + i) + ' ' + slot.cat, x + 4, ty + cellH - 2);
+    });
+  }
+  /* 사진이 한 페이지에 다 안 들어가면 다음 A4 페이지로 이어지는 계속 페이지 */
+  function renderReceiptPhotoPage(imgs, cfg, slots, startNo, totalCount, pageNo, pageCount) {
+    var W = 1240, H = 1754, pad = 88, innerW = W - pad * 2;
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    var p = nowDateParts();
+    var y = drawDocHeader(ctx, '출장 영수증·정산서', '공무원 출장 정산 첨부  ·  첨부 영수증 사진 (계속)  ·  작성일 ' + p.dateStr, W, pad);
+    var gridTop = y + 46;
+    var footTop = H - 150;
+    var availH = Math.max(120, footTop - gridTop - 6);
+    ctx.fillStyle = '#191F28';
+    ctx.font = 'bold 26px ' + PDF_FONT;
+    ctx.fillText('첨부 영수증 사진 (' + totalCount + '장 · ' + cfg.label + ' · ' + pageNo + '/' + pageCount + ')', pad, y + 22);
+    rcDrawPhotoGrid(ctx, imgs, cfg, slots, pad, innerW, gridTop, availH, startNo);
+    drawDocFooter(ctx, W, H, pad, '본 정산서는 참고용이며 실제 정산은 소속 기관 기준에 따릅니다.  ·  ' + pageNo + '/' + pageCount);
+    return canvas;
+  }
+  function renderReceiptCanvases(imgs) {
+    var cfg = rcPdfLayoutCfg();
+    var pages = [renderReceiptCanvas(imgs)];
+    var slots = [];
+    rcItems.forEach(function (it) {
+      it.photos.forEach(function (ph) { slots.push({ dataUrl: ph.dataUrl, cat: RC_CATS[it.cat] || '기타' }); });
+    });
+    var perPage = cfg.cols * cfg.rows;
+    var total = slots.length;
+    var pageCount = total ? Math.ceil(total / perPage) : 1;
+    for (var pg = 1; pg < pageCount; pg++) {
+      var start = pg * perPage;
+      pages.push(renderReceiptPhotoPage(imgs, cfg, slots.slice(start, start + perPage), start + 1, total, pg + 1, pageCount));
+    }
+    return pages;
   }
   function rcBuildPdf() {
     if (!rcItems.length) { showToast('영수증 항목을 1개 이상 추가해 주세요'); return; }
@@ -5543,18 +5983,23 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     var imgs = {};
     var remain = urls.length;
     var finish = function () {
-      var canvas = renderReceiptCanvas(imgs);
+      var pages = renderReceiptCanvases(imgs);
+      var canvas = pages[0];
       var text = rcStatementText();
+      var cfg = rcPdfLayoutCfg();
+      var photoCount = rcItems.reduce(function (s, it) { return s + it.photos.length; }, 0);
       openPaperModal(canvas, {
         title: '출장 영수증·정산서',
         fileBase: '출장영수증정산서',
         text: text,
+        extraCanvases: pages.slice(1),
         printHtml: '<h1>출장 영수증·정산서</h1>' +
           '<p class="print-meta">출력일 ' + nowDateParts().dateStr + '</p>' +
+          (photoCount ? '<p class="print-meta">첨부 영수증 사진 ' + photoCount + '장 · 배열 ' + cfg.label + (pages.length > 1 ? ' · 전체 ' + pages.length + '페이지' : '') + '</p>' : '') +
           '<pre>' + text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>' +
           '<p class="print-foot">본 정산서는 첨부 영수증과 여비 계산 내역을 바탕으로 정리한 참고용 문서입니다.</p>'
       });
-      showToast('정산서 PDF를 만들었습니다');
+      showToast(pages.length > 1 ? ('정산서 PDF를 만들었습니다 · ' + pages.length + '페이지') : '정산서 PDF를 만들었습니다');
     };
     if (!remain) { finish(); return; }
     urls.forEach(function (u) {
@@ -5567,6 +6012,23 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
   $('#rcAddBtn').addEventListener('click', rcAddItem);
   $('#rcAmount').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rcAddItem(); } });
   $('#rcList').addEventListener('click', function (e) {
+    var mv = e.target.closest ? e.target.closest('[data-rcmove]') : null;
+    if (mv) {
+      if (mv.disabled) { return; }
+      var mvId = mv.getAttribute('data-rcid');
+      var cur = -1;
+      for (var i = 0; i < rcItems.length; i++) { if (rcItems[i].id === mvId) { cur = i; break; } }
+      var dir = mv.getAttribute('data-rcmove') === 'up' ? -1 : 1;
+      var nxt = cur + dir;
+      if (cur >= 0 && nxt >= 0 && nxt < rcItems.length) {
+        var tmp = rcItems[cur];
+        rcItems[cur] = rcItems[nxt];
+        rcItems[nxt] = tmp;
+        renderReceiptList();
+        showToast(dir < 0 ? '영수증 항목을 위로 옮겼습니다' : '영수증 항목을 아래로 옮겼습니다');
+      }
+      return;
+    }
     var btn = e.target.closest ? e.target.closest('[data-rcdel]') : null;
     if (!btn) { return; }
     rcItems = rcItems.filter(function (it) { return it.id !== btn.dataset.rcdel; });
@@ -5599,16 +6061,17 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
       if (!hasOcr || !res.length) { accept(); return; }
       var remain = res.length;
       res.forEach(function (p, i) {
-        fileToScaledDataUrl(files[Math.min(i, files.length - 1)], 1800, function (hiUrl) {
+        fileToScaledDataUrl(files[Math.min(i, files.length - 1)], 2048, function (hiUrl) {
           if (hiUrl) { p.ocrDataUrl = hiUrl; }
           if (--remain === 0) { accept(); }
-        }, { quality: 0.92, filter: 'contrast(1.25) brightness(1.04) grayscale(0.6)' });
+        }, { quality: 0.94 });
       });
     });
   }
   $('#rcPhotoInput').addEventListener('change', function () { rcHandlePhotoFiles(this); });
   $('#rcCameraInput').addEventListener('change', function () { rcHandlePhotoFiles(this); });
   $('#rcOcrBtn').addEventListener('click', function () { rcOcrRun({ overwrite: true }); });
+  $('#rcOcrCopyBtn').addEventListener('click', rcOcrCopyText);
   $('#rcCat').addEventListener('change', function () { rcCatTouched = true; });
   $('#rcImportBtn').addEventListener('click', rcImportLatest);
   $('#rcImportClear').addEventListener('click', function () {
@@ -5617,6 +6080,9 @@ input[type=number]{-moz-appearance:textfield; appearance:textfield;}
     showToast('불러온 여비 내역을 해제했습니다');
   });
   $('#rcPdfBtn').addEventListener('click', rcBuildPdf);
+  $$('#rcPdfLayoutSeg .seg-btn').forEach(function (b) {
+    b.addEventListener('click', function () { rcSetPdfLayout(b.getAttribute('data-rclayout')); });
+  });
 
   /* ---- 3. 개인정보 가림 ---- */
   function repeatChar(ch, n) {
